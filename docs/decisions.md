@@ -15,6 +15,9 @@ Reconsider if student research shows that delivery or inventory breadth outweigh
 
 Evidence establishes precedents, not proven effectiveness for this audience. Feature proposals are not implementation claims.
 
+### Chase contribution: D4 recommendation
+**Recommendation:** adopt D4's condition/details-first direction and defer seller ratings. eBay documents description accuracy as a feedback dimension, so clear item condition and description are relevant listing information. However, eBay feedback is based on buyer experience with purchases, including a verified-purchase indicator; a new campus marketplace has no such transaction history to substantiate ratings. This avoids implying trust or reputation that has not been earned. The evidence supports the design rationale, not a claim that NJIT students prefer this approach. AI assisted drafting this recommendation; Chase should confirm or revise it before treating it as his own decision.
+
 
 ## Initial feature boundary and alternatives
 Proposed essentials: browse/search/filter; listing details; create/edit listing; available/sold status; pickup information.
