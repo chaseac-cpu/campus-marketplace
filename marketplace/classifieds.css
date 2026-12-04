@@ -15,6 +15,8 @@ body {
   --action-hover: #163754;
   --focus: #84391b;
   font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+  background-image: linear-gradient(#c5d7e760 1px, transparent 1px), linear-gradient(90deg, #c5d7e760 1px, transparent 1px);
+  background-size: 28px 28px;
 }
 .wrap { width: min(76rem,calc(100% - 2rem)); }
 header { border-top-color: #b00d23; background: #14283e; }
@@ -28,15 +30,24 @@ header a:focus-visible { outline-color: #ffd67f; }
 .board-toolbar { background: #dde8f2; border-bottom: 1px solid var(--line); }
 .demo-inner { padding-block: .55rem; }
 .role-menu select { border-color: #7289a0; font-size: .9rem; min-height: 2.4rem; }
+body[data-page="home"] .main { width: 100%; padding-top: 0; }
+.board-search { background: #14283e; color: #fff; padding-block: 1.55rem; border-bottom: .2rem solid #b00d23; }
+.board-search .filters { background: #1e3853; border-color: #57718a; }
+.board-search .filters label { color: #fff; }
+.board-search .filters input, .board-search .filters select { color: var(--ink); }
+.board-search .filters .quiet { color: #fff; }
+.board-search .filters button:not(.quiet) { background: #f0f6fa; border-color: #f0f6fa; color: #14283e; }
+.board-search .filters button:not(.quiet):hover { background: #d9e8f5; }
+.board-search :focus-visible { outline-color: #ffd67f; }
 .board-intro { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: .6rem 1rem; margin-bottom: 1rem; }
 .board-intro h1 { max-width: none; font-size: clamp(2.25rem,4vw,3.35rem); line-height: 1; margin: 0; }
-.board-intro p { margin: .35rem 0 0; color: var(--muted); }
+.board-intro p { margin: .35rem 0 0; color: #dfebf7; }
 .board-intro .button { background: var(--paper); color: var(--action-hover); }
 .board-intro .button:hover { background: var(--wash); }
 button, .button, input, select, textarea { border-radius: .1rem; }
 input, select, textarea { border-color: #7289a0; }
 .filters { background: var(--panel); border-color: var(--line); }
-.filters .quiet { color: var(--action-hover); }
+.board-content { margin-top: 1.2rem; }
 .board-results { margin-top: 1.15rem; }
 .board-help { margin-top: 1.25rem; padding: 1rem; background: var(--wash); border-left: .25rem solid var(--action); }
 .board-help h2 { font-size: 1.25rem; margin-bottom: .3rem; }

@@ -11,6 +11,12 @@ const itemId = params.get('item');
 const app = document.querySelector('#app');
 const currency = new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD'});
 const money = value => currency.format(value);
+const collectionStyles = {
+  Electronics: 'electronics',
+  'Dorm & apartment': 'dorm',
+  'Campus gear': 'gear',
+  Books: 'books',
+};
 const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[ch]);
@@ -132,7 +138,7 @@ function card(item) {
   return '<article class="product"><a class="product-image" href="' + link + '" aria-label="View ' +
     esc(item.title) + '">' + photo(item) + '</a><div class="product-copy"><p class="category">' + esc(item.category) +
     (Object.hasOwn(referencePhotos, item.sample) ? ' · Reference photo' : '') +
-    '</p><h3>' + title + '</h3><div class="facts"><strong>' + money(item.price) + '</strong>' +
+    '</p><h4>' + title + '</h4><div class="facts"><strong>' + money(item.price) + '</strong>' +
     badge(item) + '</div><p>' + facts + '</p></div></article>';
 }
 
@@ -146,7 +152,7 @@ function matching() {
 
 function home() {
   const intro = {
-    publication: '<section class="edition-lead"><div><h1>Secondhand<br> at NJIT</h1><p>Textbooks, calculators, and dorm gear you can pick up between classes.</p><a class="button" href="#listings">Find a listing</a></div><figure><img src="../assets/eberhardt-hall.jpg" alt="Eberhardt Hall on NJIT’s Newark campus"><figcaption>Eberhardt Hall, Newark</figcaption></figure></section>',
+    publication: '<section class="edition-lead"><div class="wrap edition-cover"><div class="edition-headline"><h1>Secondhand<br> at NJIT</h1><p>Textbooks, calculators, and dorm gear you can pick up between classes.</p><a class="button" href="#listings">Find a listing</a></div></div><figure><img src="../assets/eberhardt-hall.jpg" alt="Eberhardt Hall on NJIT’s Newark campus" fetchpriority="high"><figcaption>Eberhardt Hall, Newark</figcaption></figure></section>',
     classifieds: '<div class="board-intro"><div><h1>Find it at NJIT</h1><p>Compare listings by price, condition, and pickup spot.</p></div><a class="button" href="' + url('sell') + '">Post an item</a></div>',
     storefront: '<section class="catalog-title"><div><h1>Set up for the semester</h1><p>Used books, tech, and dorm gear from the NJIT campus community.</p><a class="button" href="#listings">Shop the catalog</a></div><figure><img src="../assets/field-lamp.jpg" alt="A brass adjustable desk lamp"><figcaption>Reference photo · Desk lamp</figcaption></figure></section>',
   }[edition];
@@ -164,12 +170,13 @@ function home() {
     ({publication: 'On the exchange', classifieds: 'For sale', storefront: 'Catalog'}[edition]) + '</h2>';
   const count = '<p id="count" class="muted" role="status" tabindex="-1"></p>';
   if (edition === 'classifieds') {
-    return intro + search + '<section id="listings" class="board-results" aria-labelledby="listing-heading">' +
+    return '<section class="board-search"><div class="wrap">' + intro + search + '</div></section>' +
+      '<div class="wrap board-content"><section id="listings" class="board-results" aria-labelledby="listing-heading">' +
       '<div class="section-top">' + heading + count + '</div><table role="table" class="board-table" aria-labelledby="listing-heading">' +
       '<thead><tr><th scope="col">Item</th><th scope="col">Price</th><th scope="col">Condition</th><th scope="col">Fulfillment</th><th scope="col">Status</th></tr></thead>' +
       '<tbody role="rowgroup" id="results"></tbody></table></section>' +
       '<aside class="board-help"><h2>Before you make an offer</h2><p>Compare the condition and pickup location in the table, then open the item for photos, included parts, and contact options.</p><a href="' +
-      url('pickup') + '">Campus pickup and shipping guide</a></aside>';
+      url('pickup') + '">Campus pickup and shipping guide</a></aside></div>';
   }
   const results = '<section id="listings" aria-labelledby="listing-heading"><div class="section-top">' +
     heading + count + '</div><div id="results" class="listings"></div></section>';
@@ -179,11 +186,25 @@ function home() {
       '<section class="shop-handoff"><div><h2>From listing to handoff</h2><p>Choose campus pickup or shipping on eligible items, then check the description and message the seller.</p></div><a class="button outline" href="' +
       url('pickup') + '">Plan the handoff</a></section>';
   }
-  return intro + '<div class="edition-layout"><div>' + search + results + '</div>' +
+  return intro + '<div class="wrap edition-layout"><div>' + search + results + '</div>' +
     '<aside class="edition-sidebar"><section class="campus-note"><h2>Meet on campus</h2><p>Pickup listings name a spot near class, like the Campus Center lobby or the Van Houten Library entrance.</p><a href="' +
     url('pickup') + '">Open the pickup guide</a></section><section class="campus-note"><h2>Browse by section</h2>' +
     shortcut + '</section><section class="campus-note"><h2>For student sellers</h2><p>Clear out a dorm drawer or pass on last semester’s books.</p><a href="' +
     url('sell') + '">Create a listing</a></section></aside></div>';
+}
+
+function renderCollection(category, items) {
+  if (!items.length) return '';
+  const photos = items.filter(hasPhoto);
+  const withoutPhotos = items.filter(item => !hasPhoto(item));
+  return '<section class="collection" data-collection="' + collectionStyles[category] + '"><h3>' + esc(category) + '</h3>' +
+    (photos.length ? '<div class="collection-products">' + photos.map(card).join('') + '</div>' : '') +
+    (withoutPhotos.length
+      ? '<ul class="collection-list">' + withoutPhotos.map(item =>
+        '<li><div><a href="' + url('item', item.id) + '">' + esc(item.title) + '</a><p>' +
+        esc(item.condition) + ' · ' + esc(fulfillment(item)) + '</p></div><div><strong>' +
+        money(item.price) + '</strong> ' + badge(item) + '</div></li>').join('') + '</ul>'
+      : '') + '</section>';
 }
 
 function updateResults() {
@@ -191,18 +212,9 @@ function updateResults() {
   document.querySelector('#count').textContent = items.length
     ? items.length + (items.length === 1 ? ' listing' : ' listings')
     : 'No listings match. Clear filters or try a different search.';
-  const results = document.querySelector('#results');
-  if (edition === 'storefront') {
-    const withoutPhotos = items.filter(item => !hasPhoto(item));
-    results.innerHTML = items.filter(hasPhoto).map(card).join('') + (withoutPhotos.length
-      ? '<section class="photo-free"><h3>Listings without photos</h3><ul>' + withoutPhotos.map(item =>
-        '<li><div><a href="' + url('item', item.id) + '">' + esc(item.title) + '</a><p>' +
-        esc(item.condition) + ' · ' + esc(fulfillment(item)) + '</p></div><div><strong>' +
-        money(item.price) + '</strong> ' + badge(item) + '</div></li>').join('') + '</ul></section>'
-      : '');
-  } else {
-    results.innerHTML = items.map(card).join('');
-  }
+  document.querySelector('#results').innerHTML = edition === 'storefront'
+    ? Object.keys(collectionStyles).map(category => renderCollection(category, items.filter(item => item.category === category))).join('')
+    : items.map(card).join('');
   for (const button of document.querySelectorAll('[data-category]')) {
     button.setAttribute('aria-pressed', String(button.dataset.category === filters.category));
   }
@@ -229,7 +241,8 @@ function gate(required) {
 }
 
 function listingBody(item) {
-  return '<div class="item-detail">' + photo(item) + '<div class="item-facts"><p class="category">' +
+  return '<div class="item-detail" data-collection="' + (collectionStyles[item.category] ?? '') +
+    '">' + photo(item) + '<div class="item-facts"><p class="category">' +
     esc(item.category) + (Object.hasOwn(referencePhotos, item.sample) ? ' · Reference photo' : '') + '</p><div class="facts"><strong>' + money(item.price) +
     '</strong>' + badge(item) + '</div><dl class="item-specs"><div><dt>Condition</dt><dd>' + esc(item.condition) +
     '</dd></div><div><dt>Fulfillment</dt><dd>' + esc(fulfillment(item)) +
