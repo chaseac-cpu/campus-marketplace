@@ -27,7 +27,7 @@ jobs:
           destination=docs/.vitepress/dist/marketplace
           mkdir -p "$destination/assets"
           cp marketplace/demo.js marketplace/demo-data.js marketplace/demo.css "$destination/"
-          cp marketplace/assets/eberhardt-hall.jpg marketplace/assets/listings.png "$destination/assets/"
+          cp marketplace/assets/eberhardt-hall.jpg marketplace/assets/field-*.jpg "$destination/assets/"
           for edition in publication classifieds storefront; do
             mkdir -p "$destination/$edition"
             cp "marketplace/$edition/index.html" "$destination/$edition/"
@@ -43,6 +43,7 @@ jobs:
         with:
           path: docs/.vitepress/dist
   deploy:
+    if: github.ref == 'refs/heads/main' || github.repository == 'chaseac-cpu/campus-marketplace'
     needs: build
     runs-on: ubuntu-latest
     environment:

@@ -32,6 +32,6 @@ The three frontend demos are built from the `plan/campus-marketplace` branch. Ea
 
 Choose **Verified test buyer** to reveal a fictional seller email, send a simulated message, or start a pickup or shipping order. Choose **Verified test seller** to reply, create or edit a listing, or mark a paid or skipped shipping order shipped. For pickup, mark the item inspected before choosing simulated payment or continuing without checkout. The Messages & orders page starts with a calculator conversation and a laptop-stand shipping order.
 
-Eberhardt Hall photography is credited on each demo. Sample product images are illustrative. The demo uses browser storage, and each browser starts with its own sample activity.
+Eberhardt Hall and reference item photographs are credited in the demos. The demo uses browser storage, and each browser starts with its own sample activity.
 
 The remaining configuration, theme, assets, and GitHub Actions workflow publish this research record with VitePress. Run `npm install` and `npm run docs:dev` locally; `npm run docs:build` generates the published site.

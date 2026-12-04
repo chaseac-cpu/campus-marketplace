@@ -86,12 +86,25 @@ function fulfillment(item) {
   return (item.pickup || 'Campus pickup') + (item.delivery === 'both' ? ' · Shipping available' : '');
 }
 
+const referencePhotos = {
+  calculator: ['TI-84_Plus.jpeg', 'Calculator', 'Public domain'],
+  lamp: ['Type_1227_desk_lamp,_Anglepoise,_designed_by_George_Carwardine,_manufactured_by_Herbert_Terry_and_Sons,_1935_-_Design_Museum,_Kensington_-_London_-_DSC01571.jpg', 'Lamp by Daderot', 'CC0'],
+  backpack: ['Jansport_Backpack_1_2019-03-07.jpg', 'Backpack by FASTILY', 'CC BY-SA 4.0'],
+};
+
 function photo(item) {
-  if (item.sample) return '<div class="photo sample sample-' + esc(item.sample) + '" aria-hidden="true"></div>';
   if (/^data:image\/(jpeg|png|webp|gif);base64,/i.test(item.photo ?? '')) {
     return '<img class="photo" src="' + esc(item.photo) + '" alt="' + esc(item.title) + '">';
   }
+  if (Object.hasOwn(referencePhotos, item.sample)) {
+    return '<img class="photo reference" src="../assets/field-' + item.sample +
+      '.jpg" alt="" loading="lazy">';
+  }
   return '<div class="photo placeholder">No photo</div>';
+}
+
+function hasPhoto(item) {
+  return item.photo || Object.hasOwn(referencePhotos, item.sample);
 }
 
 function badge(item) {
@@ -100,10 +113,25 @@ function badge(item) {
 
 function card(item) {
   const link = url('item', item.id);
-  return '<article class="listing">' + photo(item) + '<div class="listing-copy"><p class="category">' +
-    esc(item.category) + (item.sample ? ' · Sample image' : '') + '</p><h3><a href="' + link + '">' +
-    esc(item.title) + '</a></h3><div class="facts"><strong>' + money(item.price) +
-    '</strong>' + badge(item) + '</div><p>' + esc(item.condition) + ' · ' + esc(fulfillment(item)) + '</p></div></article>';
+  const title = '<a href="' + link + '">' + esc(item.title) + '</a>';
+  const facts = esc(item.condition) + ' · ' + esc(fulfillment(item));
+  if (edition === 'classifieds') {
+    return '<tr role="row"><td role="cell"><div class="board-item">' + (hasPhoto(item) ? photo(item) : '') +
+      '<div>' + title + '<small>' + esc(item.category) + '</small></div></div></td><td role="cell" class="board-price">' + money(item.price) +
+      '</td><td role="cell"><span class="cell-label">Condition </span>' + esc(item.condition) +
+      '</td><td role="cell"><span class="cell-label">Fulfillment </span>' + esc(fulfillment(item)) +
+      '</td><td role="cell">' + badge(item) + '</td></tr>';
+  }
+  if (edition === 'publication') {
+    return '<article class="dispatch"><div><p class="category">' + esc(item.category) +
+      '</p><h3>' + title + '</h3><p>' + facts + '</p></div><div class="dispatch-price"><strong>' +
+      money(item.price) + '</strong>' + badge(item) + '</div></article>';
+  }
+  return '<article class="product"><a class="product-image" href="' + link + '" aria-label="View ' +
+    esc(item.title) + '">' + photo(item) + '</a><div class="product-copy"><p class="category">' + esc(item.category) +
+    (Object.hasOwn(referencePhotos, item.sample) ? ' · Reference photo' : '') +
+    '</p><h3>' + title + '</h3><div class="facts"><strong>' + money(item.price) + '</strong>' +
+    badge(item) + '</div><p>' + facts + '</p></div></article>';
 }
 
 function matching() {
@@ -116,23 +144,38 @@ function matching() {
 
 function home() {
   const intro = {
-    publication: '<section class="campus-hero"><div><p class="kicker">University Heights, Newark</p><h1>Between classes.<br>Between neighbors.</h1><p>Used textbooks, tech, and dorm essentials from the NJIT campus community.</p><a class="button light" href="#listings">Explore listings</a></div></section>',
-    classifieds: '<section class="board-intro"><div><p class="kicker">NJIT Campus Marketplace</p><h1>Campus classifieds</h1><p>Find campus essentials by item, category, and price.</p></div><a href="' + url('sell') + '">Post a listing</a></section>',
-    storefront: '<section class="shop-intro"><div><p class="kicker">Shop the NJIT campus</p><h1>Give used essentials a second home.</h1><p>Explore books, electronics, and everyday gear.</p></div><div class="shop-photo"></div></section>',
+    publication: '<section class="edition-lead"><div><p class="kicker">University Heights, Newark</p><h1>Secondhand<br>at NJIT.</h1><p>Textbooks, calculators, and dorm gear you can pick up between classes.</p><a href="#listings">See campus listings</a></div><figure><img src="../assets/eberhardt-hall.jpg" alt="Eberhardt Hall on NJIT’s Newark campus"><figcaption>Eberhardt Hall, NJIT</figcaption></figure></section>',
+    classifieds: '<div class="board-intro"><h1>NJIT campus classifieds</h1><a href="' + url('sell') + '">Post a listing</a></div>',
+    storefront: '<div class="catalog-title"><h1>Shop campus essentials</h1><p>Used books, tech, and dorm gear.</p></div>',
   }[edition];
-  const shortcut = edition === 'storefront' ? '<div class="category-strip" aria-label="Filter by category">' +
+  const shortcut = '<div class="category-strip" aria-label="Filter by category">' +
     ['', ...categories].map(category => '<button type="button" class="category-choice" data-category="' +
-      esc(category) + '" aria-pressed="' + (filters.category === category) + '">' + esc(category || 'All items') + '</button>').join('') + '</div>' : '';
-  return intro + '<section id="listings" class="listing-area" aria-labelledby="listing-heading"><h2 id="listing-heading">' +
-    (edition === 'publication' ? 'The campus exchange' : 'Browse listings') + '</h2>' + shortcut +
-    '<form id="filters" role="search" aria-label="Filter listings" class="filters">' +
+      esc(category) + '" aria-pressed="' + (filters.category === category) + '">' + esc(category || 'All items') + '</button>').join('') + '</div>';
+  const search = '<form id="filters" role="search" aria-label="Filter listings" class="filters">' +
     '<label>Search listings<input name="search" type="search" placeholder="Calculator or textbook" value="' + esc(filters.search) + '"></label>' +
     '<label>Category<select name="category">' + option('', 'All categories', filters.category) +
     categories.map(value => option(value, value, filters.category)).join('') + '</select></label>' +
     '<label>Max price ($)<input name="max" type="number" min="0" step="0.01" value="' + esc(filters.max) + '"></label>' +
     '<button>Search</button><label class="check"><input type="checkbox" name="sold"' + (filters.sold ? ' checked' : '') +
-    '> Include sold</label><button type="button" class="quiet" data-action="reset">Clear filters</button></form>' +
-    '<p id="count" class="muted" role="status" tabindex="-1"></p><div id="results" class="listings"></div></section>';
+    '> Include sold</label><button type="button" class="quiet" data-action="reset">Clear filters</button></form>';
+  const heading = '<h2 id="listing-heading">' +
+    ({publication: 'On the exchange', classifieds: 'For sale', storefront: 'Catalog'}[edition]) + '</h2>';
+  const count = '<p id="count" class="muted" role="status" tabindex="-1"></p>';
+  if (edition === 'classifieds') {
+    return intro + search + '<section id="listings" class="board-results" aria-labelledby="listing-heading">' +
+      '<div class="section-top">' + heading + count + '</div><table role="table" class="board-table" aria-labelledby="listing-heading">' +
+      '<thead><tr><th scope="col">Item</th><th scope="col">Price</th><th scope="col">Condition</th><th scope="col">Fulfillment</th><th scope="col">Status</th></tr></thead>' +
+      '<tbody role="rowgroup" id="results"></tbody></table></section>';
+  }
+  const results = '<section id="listings" aria-labelledby="listing-heading"><div class="section-top">' +
+    heading + count + '</div><div id="results" class="listings"></div></section>';
+  if (edition === 'storefront') {
+    return intro + '<div class="shop-layout"><aside aria-label="Catalog filters"><h2>Categories</h2>' +
+      shortcut + search + '</aside>' + results + '</div>';
+  }
+  return intro + '<div class="edition-layout"><div>' + search + results + '</div>' +
+    '<aside class="campus-note"><h2>Meet on campus</h2><p>Pickup listings name a spot near class, like the Campus Center lobby or the Van Houten Library entrance.</p><a href="' +
+    url('pickup') + '">Open the pickup guide</a></aside></div>';
 }
 
 function updateResults() {
@@ -140,7 +183,18 @@ function updateResults() {
   document.querySelector('#count').textContent = items.length
     ? items.length + (items.length === 1 ? ' listing' : ' listings')
     : 'No listings match. Clear filters or try a different search.';
-  document.querySelector('#results').innerHTML = items.map(card).join('');
+  const results = document.querySelector('#results');
+  if (edition === 'storefront') {
+    const withoutPhotos = items.filter(item => !hasPhoto(item));
+    results.innerHTML = items.filter(hasPhoto).map(card).join('') + (withoutPhotos.length
+      ? '<section class="photo-free"><h3>Listings without photos</h3><ul>' + withoutPhotos.map(item =>
+        '<li><div><a href="' + url('item', item.id) + '">' + esc(item.title) + '</a><p>' +
+        esc(item.condition) + ' · ' + esc(fulfillment(item)) + '</p></div><div><strong>' +
+        money(item.price) + '</strong> ' + badge(item) + '</div></li>').join('') + '</ul></section>'
+      : '');
+  } else {
+    results.innerHTML = items.map(card).join('');
+  }
   for (const button of document.querySelectorAll('[data-category]')) {
     button.setAttribute('aria-pressed', String(button.dataset.category === filters.category));
   }
@@ -161,7 +215,7 @@ function gate(required) {
 
 function listingBody(item) {
   return '<div class="item-detail">' + photo(item) + '<div><p class="category">' +
-    esc(item.category) + (item.sample ? ' · Sample image' : '') + '</p><div class="facts"><strong>' + money(item.price) +
+    esc(item.category) + (Object.hasOwn(referencePhotos, item.sample) ? ' · Reference photo' : '') + '</p><div class="facts"><strong>' + money(item.price) +
     '</strong>' + badge(item) + '</div><p><strong>Condition</strong> ' + esc(item.condition) +
     '</p><p><strong>Fulfillment</strong> ' + esc(fulfillment(item)) +
     '</p><p class="description">' + esc(item.description) + '</p></div></div>';
@@ -267,8 +321,12 @@ function render() {
     Object.entries(roles).map(([value, label]) => option(value, label, role)).join('') +
     '</select></label></div></div><main class="wrap main" id="main" tabindex="-1"><p id="feedback" tabindex="-1" role="status"></p>' +
     content + '</main><footer class="wrap"><p>NJIT student project · Simulated accounts, messages, and payments</p>' +
-    '<p><a href="https://commons.wikimedia.org/wiki/File:NJIT-Eberhardt-Hall.jpg">Eberhardt Hall photo</a> by Andrew nyr, ' +
-    '<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Cropped and tinted where used. Sample item images are illustrative.</p>' +
+    '<details><summary>Photo credits</summary><p><a href="https://commons.wikimedia.org/wiki/File:NJIT-Eberhardt-Hall.jpg">Eberhardt Hall photo</a> by Andrew nyr, ' +
+    '<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Cropped for the publication cover.</p><ul>' +
+    Object.values(referencePhotos).map(([file, label, license]) => '<li><a href="https://commons.wikimedia.org/wiki/File:' +
+      encodeURIComponent(file) + '">' + esc(label) + '</a> · ' +
+      (license === 'CC BY-SA 4.0' ? '<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>' : license) + '</li>').join('') +
+    '</ul><p>Item photos are references for sample listings.</p></details>' +
     '</footer><dialog id="preview" aria-labelledby="preview-title"></dialog>';
   if (page === 'home') updateResults();
 }
