@@ -48,6 +48,19 @@ nav a:hover, nav a[aria-current] { color: var(--action-hover); border-color: var
   padding: 0;
 }
 .nav-icon svg { width: 1.4rem; height: 1.4rem; }
+.nav-count {
+  position: absolute;
+  top: .13rem;
+  right: .12rem;
+  min-width: 1.02rem;
+  padding: 0 .15rem;
+  border: 1px solid white;
+  border-radius: .55rem;
+  background: #a41428;
+  color: white;
+  text-align: center;
+  font: 700 .65rem/1.4 system-ui, sans-serif;
+}
 .nav-tooltip {
   position: absolute;
   z-index: 3;
@@ -162,10 +175,18 @@ dialog .contact-actions { margin-top: 1rem; }
 .activity-queue li a { font-weight: 700; }
 .activity-queue li a[aria-current] { text-decoration-thickness: .13em; }
 .activity-queue li span { color: var(--muted); }
+.settings-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
+.settings-layout .contact-actions { align-items: stretch; }
+.notice-heading { display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: .5rem 1rem; }
+.notice-heading h2, .notice-heading p { margin-block: 0 .35rem; }
+.notice-list { list-style: none; margin: .45rem 0 0; padding: 0; }
+.notice-list li { padding-block: .7rem; border-top: 1px solid var(--line); overflow-wrap: anywhere; }
+.notice-list p { margin-block: .15rem; }
+.notice-list a { font-weight: 700; }
 @media (max-width: 55rem) {
   .detail-layout, .sell-workspace, .conversation-layout { grid-template-columns: minmax(0,1fr); }
 }
 @media (max-width: 39rem) {
-  .detail-layout .item-detail, .guide-lead, .activity-layout { grid-template-columns: minmax(0,1fr); }
+  .detail-layout .item-detail, .guide-lead, .activity-layout, .settings-layout { grid-template-columns: minmax(0,1fr); }
   .related-listings ul { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }

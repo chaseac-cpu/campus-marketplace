@@ -3,7 +3,7 @@ import { categories, conditions, sampleListings, seed } from './demo-data.js?v=2
 const edition = document.body.dataset.edition;
 const namespace = 'njit-marketplace-demo-v1:' + edition;
 const roles = {visitor: 'Public visitor', buyer: 'Verified test buyer', seller: 'Verified test seller'};
-const pages = new Set(['home', 'sell', 'pickup', 'activity', 'item']);
+const pages = new Set(['home', 'sell', 'pickup', 'activity', 'item', 'notifications', 'settings']);
 const params = new URLSearchParams(location.search);
 const page = pages.has(params.get('page')) ? params.get('page') : 'home';
 document.body.dataset.page = page;
@@ -86,16 +86,20 @@ const option = (value, label, selected) =>
 const navIcons = {
   home: '<path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 21v-7h6v7"/>',
   sell: '<path d="M20 13.5 13.5 20a2 2 0 0 1-2.8 0L4 13.3a2 2 0 0 1-.6-1.4V5.5a2 2 0 0 1 2-2h6.4a2 2 0 0 1 1.4.6l6.7 6.6a2 2 0 0 1 .1 2.8Z"/><circle cx="8" cy="8" r="1"/>',
-  pickup: '<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
+  settings: '<path d="M9.5 3h5l.6 2.4 2 .9 2.2-.9 2.5 4.3-1.8 1.6v2.3l1.8 1.6-2.5 4.3-2.2-.9-2 .9-.6 2.4h-5l-.6-2.4-2-.9-2.2.9-2.5-4.3L4 13.6v-2.3L2.2 9.7l2.5-4.3 2.2.9 2-.9z"/><circle cx="12" cy="12" r="3"/>',
+  notifications: '<path d="M18 9a6 6 0 0 0-12 0c0 6-2 7-3 8h18c-1-1-3-2-3-8M10 21h4"/>',
   activity: '<path d="M20 13a3 3 0 0 1-3 3H9l-5 4v-4a2 2 0 0 1-2-2V7a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3Z"/><path d="M7 8h8M7 12h5"/>',
 };
 
-function nav(view, label) {
-  const current = view === page ? 'page' : view === 'home' && page === 'item' ? 'location' : '';
-  return '<a class="nav-icon" href="' + url(view) + '" aria-label="' + esc(label) + '"' +
+function nav(view, label, unread = 0) {
+  const withinSection = (view === 'home' && page === 'item') || (view === 'settings' && page === 'pickup');
+  const current = view === page ? 'page' : withinSection ? 'location' : '';
+  const name = unread ? label + ', ' + unread + ' unread' : label;
+  return '<a class="nav-icon" href="' + url(view) + '" aria-label="' + esc(name) + '"' +
     (current ? ' aria-current="' + current + '"' : '') + '>' +
     '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
-    navIcons[view] + '</svg><span class="nav-tooltip" aria-hidden="true">' + esc(label) + '</span></a>';
+    navIcons[view] + '</svg>' + (unread ? '<span class="nav-count" aria-hidden="true">' + (unread > 9 ? '9+' : unread) + '</span>' : '') +
+    '<span class="nav-tooltip" aria-hidden="true">' + esc(name) + '</span></a>';
 }
 
 function fulfillment(item) {
@@ -393,9 +397,55 @@ function activity() {
     url('item', item.id) + '">View listing</a></section>' + orderPanel(item) + inbox + '</aside></div>';
 }
 
-function siteHeader() {
+function getNotifications() {
+  if (role === 'visitor') return [];
+  const seen = new Set(state.readNotices?.[role] ?? []);
+  const notices = [];
+  for (const item of state.listings) {
+    const thread = state.threads[item.id] ?? [];
+    const incoming = thread.findLastIndex(message => message.role !== role);
+    if (incoming !== -1) {
+      const id = 'message:' + item.id + ':' + incoming;
+      notices.push({id, item, kind: 'Message', summary: thread[incoming].body, unread: !seen.has(id)});
+    }
+    const order = state.orders[item.id];
+    if (order) {
+      const id = 'order:' + item.id + ':' + order.status;
+      notices.push({id, item, kind: 'Order', summary: (order.method === 'pickup' ? 'Pickup' : 'Shipping') +
+        ' · ' + order.status, unread: !seen.has(id)});
+    }
+  }
+  return notices.sort((a, b) => Number(b.unread) - Number(a.unread));
+}
+
+function notificationsPage(notices) {
+  const intro = '<section class="page-lead"><h1>Notifications</h1><p class="lede">Buyer and seller updates from this browser’s demo.</p></section>';
+  if (role === 'visitor') return intro + '<section class="panel"><h2>See your updates</h2>' + gate('buyer') + '</section>';
+  if (!notices.length) return intro + '<p class="panel">You have no message or order updates yet.</p>';
+  const unread = notices.filter(notice => notice.unread).length;
+  return intro + '<section class="panel notice-panel" aria-labelledby="updates-heading">' +
+    '<div class="notice-heading"><div><h2 id="updates-heading">Updates</h2><p>' + unread + ' unread</p></div>' +
+    (unread ? '<button class="outline" data-action="read-notices" type="button">Mark all as read</button>' : '') +
+    '</div><ul class="notice-list">' + notices.map(notice => '<li><div><p class="category">' + notice.kind +
+      (notice.unread ? ' · Unread' : '') + '</p><a href="' + url('activity', notice.item.id) + '">' +
+      esc(notice.item.title) + '<span class="sr-only"> ' + notice.kind.toLowerCase() + ' update</span></a><p>' +
+      esc(notice.summary) + '</p></div></li>').join('') + '</ul></section>';
+}
+
+function settings() {
+  return '<section class="page-lead"><h1>Settings</h1><p class="lede">Manage your demo role or open the pickup and shipping guide.</p></section>' +
+    '<div class="settings-layout"><section class="panel"><h2>Demo role</h2><p>Current role <strong>' + roles[role] +
+    '</strong></p><div class="contact-actions">' + Object.entries(roles).filter(([value]) => value !== role)
+      .map(([value, label]) => '<button type="button" class="outline" data-action="switch-role" data-role="' + value +
+      '">Use ' + label.toLowerCase() + '</button>').join('') +
+    '</div></section><section class="panel"><h2>Pickup &amp; shipping</h2><p>Find campus meetup locations and see what to do before and after a handoff.</p>' +
+    '<a class="button outline" href="' + url('pickup') + '">Open Pickup Guide</a></section></div>';
+}
+
+function siteHeader(unread) {
   const menu = '<nav class="tab-nav" aria-label="Main navigation">' + nav('home','Home') + nav('sell','Sell') +
-    nav('pickup','Pickup Guide') + (role === 'visitor' ? '' : nav('activity','Messages & orders')) +
+    (role === 'visitor' ? '' : nav('activity','Messages & orders')) +
+    nav('notifications', 'Notifications', unread) + nav('settings', 'Settings') +
     '</nav>';
   const roleMenu = '<label class="role-menu">Demo role<select id="role">' +
     Object.entries(roles).map(([value, label]) => option(value, label, role)).join('') +
@@ -416,8 +466,11 @@ function siteHeader() {
 }
 
 function render() {
-  const content = {home, sell, pickup: guide, activity, item: itemView}[page]();
-  app.innerHTML = '<a class="skip" href="#main">Skip to main content</a>' + siteHeader() +
+  const notices = getNotifications();
+  const content = {home, sell, pickup: guide, activity, item: itemView,
+    notifications: () => notificationsPage(notices), settings}[page]();
+  app.innerHTML = '<a class="skip" href="#main">Skip to main content</a>' +
+    siteHeader(notices.filter(notice => notice.unread).length) +
     '<main class="wrap main" id="main" tabindex="-1"><p id="feedback" tabindex="-1" role="status"></p>' +
     content + '</main><footer class="wrap"><div class="footer-layout"><div><strong>Campus Marketplace</strong><p>NJIT student project · Simulated accounts, messages, and payments</p></div>' +
     '<nav aria-label="Footer navigation"><a href="./#listings">Browse listings</a><a href="' + url('sell') +
@@ -492,6 +545,15 @@ app.addEventListener('click', event => {
     if (edition === 'publication') document.querySelector('#count').focus();
   } else if (action === 'switch-role') {
     selectRole(button.dataset.role, '#main');
+  } else if (action === 'read-notices') {
+    const ids = getNotifications().map(notice => notice.id);
+    if (role !== 'visitor' && save(next => {
+      next.readNotices ??= {};
+      next.readNotices[role] = [...new Set([...(next.readNotices[role] ?? []), ...ids])];
+    })) {
+      render();
+      feedback('Notifications marked as read.', false);
+    }
   } else if (action === 'reset') {
     Object.assign(filters, {search: '', category: '', max: '', sold: false});
     const form = document.querySelector('#filters');
