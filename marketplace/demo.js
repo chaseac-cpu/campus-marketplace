@@ -2,15 +2,11 @@ import { categories, conditions, seed } from './demo-data.js';
 
 const edition = document.body.dataset.edition;
 const namespace = 'njit-marketplace-demo-v1:' + edition;
-const editions = {
-  publication: 'Student publication',
-  classifieds: 'Campus classifieds',
-  storefront: 'Campus storefront',
-};
 const roles = {visitor: 'Public visitor', buyer: 'Verified test buyer', seller: 'Verified test seller'};
 const pages = new Set(['home', 'sell', 'pickup', 'activity', 'item']);
 const params = new URLSearchParams(location.search);
 const page = pages.has(params.get('page')) ? params.get('page') : 'home';
+document.body.dataset.page = page;
 const itemId = params.get('item');
 const app = document.querySelector('#app');
 const currency = new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD'});
@@ -144,9 +140,9 @@ function matching() {
 
 function home() {
   const intro = {
-    publication: '<section class="edition-lead"><div><p class="kicker">University Heights, Newark</p><h1>Secondhand<br>at NJIT.</h1><p>Textbooks, calculators, and dorm gear you can pick up between classes.</p><a href="#listings">See campus listings</a></div><figure><img src="../assets/eberhardt-hall.jpg" alt="Eberhardt Hall on NJIT’s Newark campus"><figcaption>Eberhardt Hall, NJIT</figcaption></figure></section>',
-    classifieds: '<div class="board-intro"><h1>NJIT campus classifieds</h1><a href="' + url('sell') + '">Post a listing</a></div>',
-    storefront: '<div class="catalog-title"><h1>Shop campus essentials</h1><p>Used books, tech, and dorm gear.</p></div>',
+    publication: '<section class="edition-lead"><div><h1>Secondhand<br> at NJIT</h1><p>Textbooks, calculators, and dorm gear you can pick up between classes.</p><a class="button" href="#listings">Find a listing</a></div><figure><img src="../assets/eberhardt-hall.jpg" alt="Eberhardt Hall on NJIT’s Newark campus"><figcaption>Eberhardt Hall, Newark</figcaption></figure></section>',
+    classifieds: '<div class="board-intro"><div><h1>Find it at NJIT</h1><p>Compare listings by price, condition, and pickup spot.</p></div><a class="button" href="' + url('sell') + '">Post an item</a></div>',
+    storefront: '<section class="catalog-title"><div><h1>Set up for the semester</h1><p>Used books, tech, and dorm gear from the NJIT campus community.</p><a class="button" href="#listings">Shop the catalog</a></div><figure><img src="../assets/field-lamp.jpg" alt="A brass adjustable desk lamp"><figcaption>Reference photo · Desk lamp</figcaption></figure></section>',
   }[edition];
   const shortcut = '<div class="category-strip" aria-label="Filter by category">' +
     ['', ...categories].map(category => '<button type="button" class="category-choice" data-category="' +
@@ -286,13 +282,13 @@ function sell() {
   const existing = state.listings.find(item => item.id === itemId);
   const editable = draft ?? existing ?? {delivery: 'pickup'};
   return '<h1>' + (existing ? 'Edit listing' : 'Sell an item') + '</h1><p class="lede">Describe the item, set a price, and choose how it reaches the buyer.</p>' +
-    '<section class="panel">' + editorForm(editable) + '</section>' +
+    '<div class="sell-layout"><section class="panel editor-panel" aria-label="Listing form">' + editorForm(editable) + '</section>' +
     '<section id="my-listings" class="listing-area"><h2>My listings</h2><div class="manage-list">' +
     state.listings.map(item => '<article><div><strong>' + esc(item.title) + '</strong> ' + badge(item) +
     '</div><div class="contact-actions"><a href="' + url('sell', item.id) + '">Edit<span class="sr-only"> ' + esc(item.title) +
     '</span></a><button type="button" class="outline" data-action="sold" data-id="' + esc(item.id) + '">' +
     (item.sold ? 'Mark available' : 'Mark sold') + '<span class="sr-only"> ' + esc(item.title) +
-    '</span></button></div></article>').join('') + '</div></section>';
+    '</span></button></div></article>').join('') + '</div></section></div>';
 }
 
 function activity() {
@@ -311,15 +307,32 @@ function activity() {
     '<button>Send simulated message</button></form></section>' + orderPanel(item);
 }
 
+function siteHeader() {
+  const menu = '<nav aria-label="Main navigation">' + nav('home','Home') + nav('sell','Sell') +
+    nav('pickup','Pickup Guide') + (role === 'visitor' ? '' : nav('activity','Messages & orders')) +
+    '</nav>';
+  const roleMenu = '<label class="role-menu">Demo role<select id="role">' +
+    Object.entries(roles).map(([value, label]) => option(value, label, role)).join('') +
+    '</select></label>';
+  const notice = '<p class="demo-note">Class demo · Activity stays in this browser</p>';
+  if (edition === 'publication') {
+    return '<header><div class="wrap masthead"><div class="edition-meta"><p>University Heights, Newark</p>' +
+      roleMenu + '</div><a class="wordmark" href="./">Campus Marketplace</a><div class="edition-nav">' +
+      menu + notice + '</div></div></header>';
+  }
+  if (edition === 'classifieds') {
+    return '<header><div class="wrap header"><a class="wordmark" href="./">NJIT <span>Classifieds</span></a>' +
+      menu + '</div></header><div class="board-toolbar"><div class="wrap demo-inner">' +
+      notice + roleMenu + '</div></div>';
+  }
+  return '<header><div class="wrap header"><a class="wordmark" href="./">Campus <span>Resale</span></a>' +
+    menu + roleMenu + '</div></header><div class="shop-toolbar"><div class="wrap">' + notice + '</div></div>';
+}
+
 function render() {
   const content = {home, sell, pickup: guide, activity, item: itemView}[page]();
-  app.innerHTML = '<a class="skip" href="#main">Skip to main content</a><header><div class="wrap header">' +
-    '<a class="wordmark" href="./">Campus Marketplace</a><nav aria-label="Main navigation">' + nav('home','Home') + nav('sell','Sell') +
-    nav('pickup','Pickup Guide') + (role === 'visitor' ? '' : nav('activity','Messages & orders')) +
-    '</nav></div></header><div class="demo-bar"><div class="wrap demo-inner"><p><strong>' + editions[edition] +
-    '</strong> · Class demo. Activity is saved in this browser.</p><label>Demo role<select id="role">' +
-    Object.entries(roles).map(([value, label]) => option(value, label, role)).join('') +
-    '</select></label></div></div><main class="wrap main" id="main" tabindex="-1"><p id="feedback" tabindex="-1" role="status"></p>' +
+  app.innerHTML = '<a class="skip" href="#main">Skip to main content</a>' + siteHeader() +
+    '<main class="wrap main" id="main" tabindex="-1"><p id="feedback" tabindex="-1" role="status"></p>' +
     content + '</main><footer class="wrap"><p>NJIT student project · Simulated accounts, messages, and payments</p>' +
     '<details><summary>Photo credits</summary><p><a href="https://commons.wikimedia.org/wiki/File:NJIT-Eberhardt-Hall.jpg">Eberhardt Hall photo</a> by Andrew nyr, ' +
     '<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Cropped for the publication cover.</p><ul>' +

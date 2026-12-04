@@ -1,0 +1,79 @@
+@font-face {
+  font-family: "IBM Plex Sans";
+  src: url("assets/fonts/ibmplexsans.ttf") format("truetype");
+  font-weight: 100 700;
+  font-display: swap;
+}
+body {
+  --paper: #f2f5f8;
+  --panel: #fff;
+  --ink: #17273c;
+  --muted: #45576b;
+  --line: #bcc9d7;
+  --wash: #e1ebf4;
+  --action: #234e73;
+  --action-hover: #163754;
+  --focus: #84391b;
+  font-family: "IBM Plex Sans", "Segoe UI", sans-serif;
+}
+.wrap { width: min(76rem,calc(100% - 2rem)); }
+header { border-top-color: #b00d23; background: #14283e; }
+.header { padding-block: .7rem; }
+.wordmark, nav a { color: #fff; }
+.wordmark { font: 760 1rem/1.25 ui-monospace, Consolas, monospace; letter-spacing: .055em; }
+.wordmark span { border-left: 1px solid #a9bdd0; margin-left: .4rem; padding-left: .55rem; }
+nav a { border: 1px solid transparent; padding-inline: .55rem; }
+nav a[aria-current], nav a:hover { color: #14283e; background: #e1ebf4; border-color: #e1ebf4; }
+header a:focus-visible { outline-color: #ffd67f; }
+.board-toolbar { background: #dde8f2; border-bottom: 1px solid var(--line); }
+.demo-inner { padding-block: .55rem; }
+.role-menu select { border-color: #7289a0; font-size: .9rem; min-height: 2.4rem; }
+.board-intro { display: flex; align-items: end; justify-content: space-between; flex-wrap: wrap; gap: .6rem 1rem; margin-bottom: 1rem; }
+.board-intro h1 { max-width: none; font-size: clamp(2.25rem,4vw,3.35rem); line-height: 1; margin: 0; }
+.board-intro p { margin: .35rem 0 0; color: var(--muted); }
+.board-intro .button { background: var(--paper); color: var(--action-hover); }
+.board-intro .button:hover { background: var(--wash); }
+button, .button, input, select, textarea { border-radius: .1rem; }
+input, select, textarea { border-color: #7289a0; }
+.filters { background: var(--panel); border-color: var(--line); }
+.filters .quiet { color: var(--action-hover); }
+.board-results { margin-top: 1.15rem; }
+.section-top { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
+.section-top h2 { font-size: 1.25rem; }
+.section-top p { margin: 0 0 .65rem; }
+.board-table { border-collapse: collapse; width: 100%; text-align: left; background: var(--panel); border: 1px solid var(--line); }
+.board-table th { background: #dce8f4; padding: .65rem .75rem; border-bottom: 1px solid #8097ae; font: 700 .85rem/1.35 ui-monospace, Consolas, monospace; }
+.board-table td { padding: .55rem .75rem; border-bottom: 1px solid var(--line); vertical-align: middle; }
+.board-table tr:nth-child(even) { background: #f2f6fa; }
+.board-item { display: flex; align-items: center; gap: .55rem; }
+.board-item a { font-weight: 700; }
+.board-item small { display: block; color: var(--muted); }
+.board-item .photo { width: 2.5rem; flex-shrink: 0; }
+.board-price { font: 700 .95rem/1.4 ui-monospace, Consolas, monospace; white-space: nowrap; }
+.cell-label { display: none; }
+.status { background: var(--wash); color: var(--ink); font-size: .82rem; }
+.status.sold { background: #efdfd5; color: #662b14; }
+.panel, .guide section { padding: 1rem; border-color: var(--line); }
+.panel h2, .guide h2 { font-size: 1.3rem; border-left: .22rem solid var(--action); padding-left: .65rem; }
+.item-detail { background: var(--panel); border: 1px solid var(--line); padding: 1rem; }
+.item-detail .facts strong { font-family: ui-monospace, Consolas, monospace; }
+.manage-list article { padding-inline: .6rem; background: var(--panel); }
+.thread li:nth-child(odd) { background: var(--wash); }
+@media (min-width: 57rem) {
+  .sell-layout { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,.85fr); align-items: start; gap: 1.15rem; }
+  .sell-layout .listing-area { margin-top: 1rem; }
+}
+@media (max-width: 50rem) {
+  .filters { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 39rem) {
+  .board-table, .board-table tbody { display: block; }
+  .board-table thead { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
+  .board-table tbody tr { display: grid; grid-template-columns: minmax(0,1fr) auto; padding: .6rem .2rem; border-bottom: 1px solid var(--line); }
+  .board-table td { border: 0; padding: .2rem .4rem; }
+  .board-table td:nth-child(4) { grid-column: 1 / -1; }
+  .cell-label { display: inline; font-weight: 650; }
+}
+@media (max-width: 23rem) {
+  .filters { grid-template-columns: minmax(0,1fr); }
+}

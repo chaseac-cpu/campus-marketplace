@@ -26,9 +26,11 @@ The three frontend demos are built from the `plan/campus-marketplace` branch. Ea
 
 | Demo | Layout |
 | --- | --- |
-| [Student publication](https://chaseac-cpu.github.io/campus-marketplace/marketplace/publication/) | Campus photography and editorial listing rows |
-| [Campus classifieds](https://chaseac-cpu.github.io/campus-marketplace/marketplace/classifieds/) | Search-first compact listings |
-| [Campus storefront](https://chaseac-cpu.github.io/campus-marketplace/marketplace/storefront/) | Category shortcuts and large product images |
+| [Student publication](https://chaseac-cpu.github.io/campus-marketplace/marketplace/publication/) | Newsprint palette, Newsreader masthead, and a campus photo essay opening |
+| [Campus classifieds](https://chaseac-cpu.github.io/campus-marketplace/marketplace/classifieds/) | Slate and navy, IBM Plex Sans, and a search-first comparison table |
+| [Campus storefront](https://chaseac-cpu.github.io/campus-marketplace/marketplace/storefront/) | Peach and burgundy, DM Sans, and a photo-led catalog |
+
+The publication references the [NJIT Vector](https://njitvector.com/) for its campus-first story hierarchy. The classifieds reference [Craigslist North Jersey](https://newjersey.craigslist.org/search/sss) for concise result rows and [USWDS tables](https://designsystem.digital.gov/components/table/) for stacking columns on phones. The storefront references [IKEA Home Office](https://www.ikea.com/us/en/rooms/home-office/) for pairing products with the spaces they serve. Each edition has its own stylesheet and local typeface. The demo interactions and accessibility defaults are shared.
 
 Choose **Verified test buyer** to reveal a fictional seller email, send a simulated message, or start a pickup or shipping order. Choose **Verified test seller** to reply, create or edit a listing, or mark a paid or skipped shipping order shipped. For pickup, mark the item inspected before choosing simulated payment or continuing without checkout. The Messages & orders page starts with a calculator conversation and a laptop-stand shipping order.
 

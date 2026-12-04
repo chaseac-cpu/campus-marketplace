@@ -25,9 +25,10 @@ jobs:
       - name: Add the three marketplace demos
         run: |
           destination=docs/.vitepress/dist/marketplace
-          mkdir -p "$destination/assets"
-          cp marketplace/demo.js marketplace/demo-data.js marketplace/demo.css "$destination/"
+          mkdir -p "$destination/assets/fonts"
+          cp marketplace/demo.js marketplace/demo-data.js marketplace/demo.css marketplace/{publication,classifieds,storefront}.css "$destination/"
           cp marketplace/assets/eberhardt-hall.jpg marketplace/assets/field-*.jpg "$destination/assets/"
+          cp marketplace/assets/fonts/* "$destination/assets/fonts/"
           for edition in publication classifieds storefront; do
             mkdir -p "$destination/$edition"
             cp "marketplace/$edition/index.html" "$destination/$edition/"

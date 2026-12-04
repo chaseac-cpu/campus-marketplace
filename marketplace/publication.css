@@ -1,0 +1,71 @@
+@font-face {
+  font-family: Newsreader;
+  src: url("assets/fonts/newsreader.ttf") format("truetype");
+  font-weight: 200 800;
+  font-display: swap;
+}
+body {
+  --paper: #fbf6ea;
+  --panel: #fffaf0;
+  --ink: #27251d;
+  --muted: #625845;
+  --line: #bfb2a0;
+  --wash: #f0e7d6;
+  --action: #962029;
+  --action-hover: #69131d;
+  --focus: #512286;
+}
+header { background: var(--paper); border-top: .35rem solid var(--action); }
+.masthead .wordmark {
+  display: block; text-align: center; font: 650 clamp(2.35rem, 7vw, 5.4rem)/.98 Newsreader, Georgia, serif;
+  letter-spacing: -.065em; padding-block: .4rem .45rem;
+}
+.edition-meta, .edition-nav { display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: .35rem 1rem; }
+.edition-meta { padding-top: .5rem; }
+.edition-meta > p { margin: 0; font-size: .86rem; font-weight: 700; }
+.edition-nav { border-top: 3px double var(--ink); border-bottom: 1px solid var(--ink); padding: .35rem 0; }
+.edition-nav nav a { font-family: Newsreader, Georgia, serif; font-size: 1.12rem; padding-inline: .2rem; }
+.edition-meta select { border-color: var(--line); background: var(--panel); min-height: 2.5rem; }
+.main { padding-top: 1.4rem; }
+h1, h2, h3 { font-family: Newsreader, Georgia, serif; font-weight: 650; letter-spacing: -.045em; }
+h2 { font-size: clamp(1.7rem, 3.35vw, 2.5rem); }
+button, .button, input, select, textarea { border-radius: 0; }
+input, select, textarea { background: var(--panel); }
+.edition-lead { display: grid; grid-template-columns: minmax(0,.9fr) minmax(0,1.25fr); align-items: center; gap: clamp(1.1rem,5vw,4.5rem); border-bottom: 1px solid var(--ink); padding-bottom: 1.25rem; }
+.edition-lead h1 { font-size: clamp(3.05rem,6.2vw,6rem); line-height: .92; margin: .12em 0 .22em; }
+.edition-lead p { max-width: 32ch; color: var(--muted); }
+.edition-lead figure { margin: 0; }
+.edition-lead img { display: block; width: 100%; aspect-ratio: 1.65; object-fit: cover; object-position: 52% 54%; }
+.edition-lead figcaption { margin-top: .35rem; color: var(--muted); font-size: .9rem; }
+.edition-layout { display: grid; grid-template-columns: minmax(0,1fr) minmax(13rem,.33fr); gap: 2rem; padding-top: 1.3rem; }
+.edition-layout .filters { background: transparent; border: 0; padding: 0 0 .85rem; }
+.section-top { display: flex; justify-content: space-between; align-items: baseline; flex-wrap: wrap; gap: .35rem 1rem; border-bottom: 2px solid var(--ink); margin-bottom: .1rem; }
+.section-top h2, .section-top p { margin: 0 0 .35rem; }
+.campus-note { align-self: start; border: 1px solid var(--line); border-top: .28rem solid var(--action); padding: 1.1rem; }
+.campus-note h2 { font-size: 1.45rem; }
+.campus-note p { margin-block: .25rem .7rem; }
+.dispatch { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 1rem; border-bottom: 1px solid var(--line); padding-block: .7rem; }
+.dispatch h3 { font-size: 1.45rem; margin: .2rem 0; }
+.dispatch h3 a { color: var(--ink); }
+.dispatch p { margin: .15rem 0; }
+.dispatch .category { color: var(--action-hover); font-size: .87rem; font-weight: 700; }
+.dispatch-price { display: grid; justify-items: end; gap: .25rem; }
+.dispatch-price strong { font-family: Newsreader, Georgia, serif; font-size: 1.45rem; }
+.status { background: var(--wash); }
+.panel, .guide section, dialog { border: 0; border-block: 1px solid var(--line); background: var(--panel); }
+.guide section h2 { border-bottom: 1px solid var(--line); padding-bottom: .5rem; }
+.item-detail .photo { border: 1px solid var(--line); }
+footer { border-top: 3px double var(--ink); }
+@media (max-width: 52rem) {
+  .edition-layout { grid-template-columns: minmax(0,1fr); gap: 1rem; }
+  .filters { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}
+@media (max-width: 43rem) {
+  .masthead .wordmark { font-size: clamp(1.9rem, 10vw, 3.6rem); }
+  .edition-lead { grid-template-columns: minmax(0,1fr); }
+  .edition-lead h1 br { display: none; }
+  .edition-lead img { aspect-ratio: 2; }
+}
+@media (max-width: 23rem) {
+  .filters { grid-template-columns: minmax(0,1fr); }
+}
