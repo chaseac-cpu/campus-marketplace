@@ -14,6 +14,7 @@
   background: var(--paper);
 }
 * { box-sizing: border-box; }
+:root[data-text-size="large"] { font-size: 112.5%; }
 body { margin: 0; color: var(--ink); background: var(--paper); }
 .wrap { width: min(72rem, calc(100% - 2rem)); margin-inline: auto; }
 .main { min-height: 65vh; padding-block: 1.5rem 3rem; }
@@ -177,6 +178,12 @@ dialog .contact-actions { margin-top: 1rem; }
 .activity-queue li span { color: var(--muted); }
 .settings-layout { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 1rem; }
 .settings-layout .contact-actions { align-items: stretch; }
+.preference-fields { display: grid; gap: .75rem; }
+.preferences-form > .contact-actions { justify-content: end; }
+.settings-tools { margin-top: .75rem; }
+@media (min-width: 58rem) {
+  .settings-layout { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 .notice-heading { display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: .5rem 1rem; }
 .notice-heading h2, .notice-heading p { margin-block: 0 .35rem; }
 .notice-list { list-style: none; margin: .45rem 0 0; padding: 0; }

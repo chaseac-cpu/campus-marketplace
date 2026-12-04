@@ -55,6 +55,8 @@ body[data-page="home"] .main { width: 100%; padding-top: 0; }
 .dispatch h3 { font-size: 1.45rem; margin: .2rem 0; }
 .dispatch h3 a { color: var(--ink); }
 .dispatch p { margin: .15rem 0; }
+[data-display="compact"] .dispatch { gap: .6rem; padding-block: .42rem; }
+[data-display="compact"] .dispatch h3 { font-size: 1.22rem; }
 .dispatch .category { color: var(--action-hover); font-size: .87rem; font-weight: 700; }
 .dispatch-price { display: grid; justify-items: end; gap: .25rem; }
 .dispatch-price strong { font-family: Newsreader, Georgia, serif; font-size: 1.45rem; }

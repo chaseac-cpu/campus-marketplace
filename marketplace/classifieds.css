@@ -63,6 +63,7 @@ input, select, textarea { border-color: #7289a0; }
 .board-item a { font-weight: 700; }
 .board-item small { display: block; color: var(--muted); }
 .board-item .photo { width: 2.5rem; flex-shrink: 0; }
+[data-display="compact"] .board-item .photo { display: none; }
 .board-price { font: 700 .95rem/1.4 ui-monospace, Consolas, monospace; white-space: nowrap; }
 .cell-label { display: none; }
 .status { background: var(--wash); color: var(--ink); font-size: .82rem; }

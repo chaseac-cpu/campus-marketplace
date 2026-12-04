@@ -52,13 +52,15 @@ input, select, textarea { border-radius: .5rem; border-color: #aa7e87; }
 .collection > h3 { margin-block: .15rem .7rem; font-size: 1.35rem; }
 .collection-products { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: .85rem; }
 .collection-list { list-style: none; padding: 0; margin: .75rem 0 0; background: var(--panel); border-radius: .65rem; }
-.collection-list li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem 1rem; padding: .65rem .75rem; }
+.collection-list li, .collection-text { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem 1rem; padding: .65rem .75rem; }
+.collection-text { grid-column: 1 / -1; background: var(--panel); border-radius: .65rem; }
 .collection-list li + li { border-top: 1px solid var(--line); }
-.collection-list p { margin: .12rem 0 0; color: var(--muted); }
+.collection-list p, .collection-text p { margin: .12rem 0 0; color: var(--muted); }
 .product { min-width: 0; border: 1px solid var(--line); background: var(--panel); border-radius: .85rem; }
 .product-image { display: block; border-radius: .85rem .85rem 0 0; overflow: hidden; background: var(--collection, var(--wash)); }
 .product-image .photo { aspect-ratio: 1.45; }
 .product-image .photo.reference, .item-detail[data-collection] .photo { background: var(--collection, var(--wash)); }
+[data-display="compact"] .product-image .photo.reference { object-fit: cover; }
 .product-copy { padding: .65rem .8rem .8rem; overflow-wrap: anywhere; }
 .product-copy p { margin: .2rem 0; }
 .product-copy h4 { margin: .2rem 0 .35rem; font-size: 1.12rem; line-height: 1.2; letter-spacing: -.02em; }

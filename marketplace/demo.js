@@ -20,6 +20,13 @@ const collectionStyles = {
 const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
   '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
 })[ch]);
+const editionDisplay = {
+  publication: {label: 'Publication spacing', choices: {standard: 'Editorial', compact: 'Compact'}},
+  classifieds: {label: 'Listing thumbnails', choices: {standard: 'Show thumbnails', compact: 'Text only'}},
+  storefront: {label: 'Product photo fit', choices: {standard: 'Show the whole photo', compact: 'Fill the frame'}},
+}[edition];
+const sortChoices = {recent: 'Listing order', 'price-low': 'Price, low to high', 'price-high': 'Price, high to low', title: 'Item name'};
+const defaultPreferences = {category: '', max: '', sold: false, sort: 'recent', text: 'standard', display: 'standard', badges: true};
 
 let role = 'visitor';
 try {
@@ -51,7 +58,13 @@ function load() {
 let state = load();
 let draft = null;
 let revealed = false;
-const filters = {search: '', category: '', max: '', sold: false};
+
+function preferences() {
+  return {...defaultPreferences, ...state.preferences};
+}
+
+const {category, max, sold} = preferences();
+const filters = {search: '', category, max, sold};
 
 function save(update) {
   const next = structuredClone(load());
@@ -59,7 +72,7 @@ function save(update) {
   try {
     localStorage.setItem(namespace, JSON.stringify(next));
   } catch {
-    feedback('The browser could not save this change. Try a smaller photo or enable site storage.');
+    feedback('The browser could not save this change. Check that site storage is available and has space.');
     return false;
   }
   state = next;
@@ -159,10 +172,15 @@ function card(item) {
 
 function matching() {
   const search = filters.search.trim().toLowerCase();
-  return state.listings.filter(item => (filters.sold || !item.sold) &&
+  const items = state.listings.filter(item => (filters.sold || !item.sold) &&
     (!filters.category || filters.category === item.category) &&
     (filters.max === '' || item.price <= Number(filters.max)) &&
     [item.title, item.description, item.category].some(value => String(value).toLowerCase().includes(search)));
+  const sort = preferences().sort;
+  if (sort === 'price-low') return items.sort((a, b) => a.price - b.price);
+  if (sort === 'price-high') return items.sort((a, b) => b.price - a.price);
+  if (sort === 'title') return items.sort((a, b) => a.title.localeCompare(b.title));
+  return items;
 }
 
 function home() {
@@ -212,13 +230,16 @@ function renderCollection(category, items) {
   if (!items.length) return '';
   const photos = items.filter(hasPhoto);
   const withoutPhotos = items.filter(item => !hasPhoto(item));
+  const plainItem = item => '<div><a href="' + url('item', item.id) + '">' + esc(item.title) + '</a><p>' +
+    esc(item.condition) + ' · ' + esc(fulfillment(item)) + '</p></div><div><strong>' + money(item.price) +
+    '</strong> ' + badge(item) + '</div>';
+  const sorted = preferences().sort !== 'recent';
+  const products = sorted ? items : photos;
   return '<section class="collection" data-collection="' + collectionStyles[category] + '"><h3>' + esc(category) + '</h3>' +
-    (photos.length ? '<div class="collection-products">' + photos.map(card).join('') + '</div>' : '') +
-    (withoutPhotos.length
-      ? '<ul class="collection-list">' + withoutPhotos.map(item =>
-        '<li><div><a href="' + url('item', item.id) + '">' + esc(item.title) + '</a><p>' +
-        esc(item.condition) + ' · ' + esc(fulfillment(item)) + '</p></div><div><strong>' +
-        money(item.price) + '</strong> ' + badge(item) + '</div></li>').join('') + '</ul>'
+    (products.length ? '<div class="collection-products">' + products.map(item => hasPhoto(item) ? card(item) :
+      '<article class="collection-text">' + plainItem(item) + '</article>').join('') + '</div>' : '') +
+    (!sorted && withoutPhotos.length
+      ? '<ul class="collection-list">' + withoutPhotos.map(item => '<li>' + plainItem(item) + '</li>').join('') + '</ul>'
       : '') + '</section>';
 }
 
@@ -433,13 +454,33 @@ function notificationsPage(notices) {
 }
 
 function settings() {
-  return '<section class="page-lead"><h1>Settings</h1><p class="lede">Manage your demo role or open the pickup and shipping guide.</p></section>' +
-    '<div class="settings-layout"><section class="panel"><h2>Demo role</h2><p>Current role <strong>' + roles[role] +
+  const prefs = preferences();
+  const select = (name, label, choices) => '<label>' + label + '<select name="' + name + '">' +
+    Object.entries(choices).map(([value, text]) => option(value, text, prefs[name])).join('') + '</select></label>';
+  const check = (name, label) => '<label class="check"><input type="checkbox" name="' + name + '"' +
+    (prefs[name] ? ' checked' : '') + '> ' + label + '</label>';
+  return '<section class="page-lead"><h1>Settings</h1><p class="lede">Set how this edition looks and how listings open. Preferences are saved in this browser for this edition.</p></section>' +
+    '<form id="preferences" class="preferences-form"><div class="settings-layout">' +
+    '<section class="panel"><h2>Browsing defaults</h2><p>These filters apply when you open Home.' +
+    (edition === 'storefront' ? ' Sorting applies within each collection.' : '') + '</p><div class="preference-fields">' +
+    select('category', 'Default category', Object.fromEntries([['', 'All categories'], ...categories.map(value => [value, value])])) +
+    '<label>Default maximum price ($)<input name="max" type="number" min="0" max="99999" step="0.01" placeholder="Any price" value="' + esc(prefs.max) + '"></label>' +
+    select('sort', 'Default sort order', sortChoices) + check('sold', 'Show sold listings by default') +
+    '</div></section><section class="panel"><h2>Display</h2><p>Adjust reading size and how this edition presents listings.</p><div class="preference-fields">' +
+    select('text', 'Text size', {standard: 'Standard', large: 'Large'}) +
+    select('display', editionDisplay.label, editionDisplay.choices) +
+    '</div></section><section class="panel"><h2>Notifications</h2><p>Choose whether the bell displays the unread count.</p>' +
+    check('badges', 'Show unread count in navigation') +
+    '<a href="' + url('notifications') + '">Open Notifications</a></section></div>' +
+    '<div class="contact-actions"><button>Save preferences</button><button type="button" class="outline" data-action="restore-preferences">Restore defaults</button></div></form>' +
+    '<div class="settings-layout settings-tools"><section class="panel"><h2>Demo role</h2><p>Current role <strong>' + roles[role] +
     '</strong></p><div class="contact-actions">' + Object.entries(roles).filter(([value]) => value !== role)
       .map(([value, label]) => '<button type="button" class="outline" data-action="switch-role" data-role="' + value +
       '">Use ' + label.toLowerCase() + '</button>').join('') +
     '</div></section><section class="panel"><h2>Pickup &amp; shipping</h2><p>Find campus meetup locations and see what to do before and after a handoff.</p>' +
-    '<a class="button outline" href="' + url('pickup') + '">Open Pickup Guide</a></section></div>';
+    '<a class="button outline" href="' + url('pickup') + '">Open Pickup Guide</a></section>' +
+    '<section class="panel"><h2>Local demo data</h2><p>Download a JSON copy of this edition’s saved listings, messages, orders, and settings.</p>' +
+    '<button type="button" class="outline" data-action="export-demo">Download demo data</button></section></div>';
 }
 
 function siteHeader(unread) {
@@ -466,11 +507,14 @@ function siteHeader(unread) {
 }
 
 function render() {
+  const prefs = preferences();
+  document.documentElement.dataset.textSize = prefs.text;
+  document.body.dataset.display = prefs.display;
   const notices = getNotifications();
   const content = {home, sell, pickup: guide, activity, item: itemView,
     notifications: () => notificationsPage(notices), settings}[page]();
   app.innerHTML = '<a class="skip" href="#main">Skip to main content</a>' +
-    siteHeader(notices.filter(notice => notice.unread).length) +
+    siteHeader(prefs.badges ? notices.filter(notice => notice.unread).length : 0) +
     '<main class="wrap main" id="main" tabindex="-1"><p id="feedback" tabindex="-1" role="status"></p>' +
     content + '</main><footer class="wrap"><div class="footer-layout"><div><strong>Campus Marketplace</strong><p>NJIT student project · Simulated accounts, messages, and payments</p></div>' +
     '<nav aria-label="Footer navigation"><a href="./#listings">Browse listings</a><a href="' + url('sell') +
@@ -545,6 +589,19 @@ app.addEventListener('click', event => {
     if (edition === 'publication') document.querySelector('#count').focus();
   } else if (action === 'switch-role') {
     selectRole(button.dataset.role, '#main');
+  } else if (action === 'restore-preferences') {
+    if (save(next => { delete next.preferences; })) {
+      render();
+      feedback('Default preferences restored.', false);
+    }
+  } else if (action === 'export-demo') {
+    const data = new Blob([JSON.stringify(state, null, 2) + '\n'], {type: 'application/json'});
+    const href = URL.createObjectURL(data);
+    const link = document.createElement('a');
+    link.href = href;
+    link.download = 'campus-marketplace-' + edition + '.json';
+    link.click();
+    setTimeout(() => URL.revokeObjectURL(href), 1000);
   } else if (action === 'read-notices') {
     const ids = getNotifications().map(notice => notice.id);
     if (role !== 'visitor' && save(next => {
@@ -602,6 +659,15 @@ app.addEventListener('submit', async event => {
   if (form.id === 'filters') {
     updateFilters(form);
     document.querySelector('#count').focus();
+  } else if (form.id === 'preferences') {
+    const values = {
+      category: data.get('category'), max: data.get('max'), sold: data.has('sold'),
+      sort: data.get('sort'), text: data.get('text'), display: data.get('display'), badges: data.has('badges'),
+    };
+    if (save(next => { next.preferences = values; })) {
+      render();
+      feedback('Preferences saved for this edition.', false);
+    }
   } else if (form.id === 'message' && role !== 'visitor') {
     const body = data.get('body').trim();
     if (!body) return feedback('Enter a message before sending.');

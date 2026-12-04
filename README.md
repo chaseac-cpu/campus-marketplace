@@ -36,4 +36,8 @@ Choose **Verified test buyer** to reveal a fictional seller email, send a simula
 
 Eberhardt Hall and reference item photographs are credited in the demos. The demo uses browser storage, and each browser starts with its own sample activity.
 
+Open the Settings gear to choose default filters and sorting, adjust text size, choose the edition’s display option, manage unread badges, or download that edition’s data. Preferences are stored separately for each edition in the current browser.
+
+Run `npm run marketplace:dev` to open local previews on port 4174. The command prints all three URLs. Open any of them and save a file under `marketplace/` to reload the preview automatically. Set `MARKETPLACE_PORT` if that port is in use. The public GitHub Pages deployment serves the static demos independently of this local server.
+
 The remaining configuration, theme, assets, and GitHub Actions workflow publish this research record with VitePress. Run `npm install` and `npm run docs:dev` locally; `npm run docs:build` generates the published site.
