@@ -38,6 +38,34 @@ header { border-top: .25rem solid var(--action); background: white; }
 nav { display: flex; flex-wrap: wrap; gap: .45rem 1.1rem; }
 nav a { color: var(--ink); padding-block: .35rem; text-decoration: none; font-weight: 650; border-bottom: 2px solid transparent; }
 nav a:hover, nav a[aria-current] { color: var(--action-hover); border-color: var(--action); }
+.tab-nav { gap: .35rem; flex-wrap: nowrap; }
+.tab-nav .nav-icon {
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  padding: 0;
+}
+.nav-icon svg { width: 1.4rem; height: 1.4rem; }
+.nav-tooltip {
+  position: absolute;
+  z-index: 3;
+  top: calc(100% + .35rem);
+  left: 50%;
+  transform: translateX(-50%);
+  width: max-content;
+  padding: .28rem .55rem;
+  border-radius: .25rem;
+  background: var(--ink);
+  color: #fff;
+  font: 650 .8rem/1.35 system-ui, sans-serif;
+  visibility: hidden;
+  pointer-events: none;
+}
+.nav-icon:hover .nav-tooltip, .nav-icon:focus-visible .nav-tooltip { visibility: visible; }
+.nav-icon:first-child .nav-tooltip { left: 0; transform: none; }
+.nav-icon:last-child .nav-tooltip { right: 0; left: auto; transform: none; }
 .demo-note { margin: 0; font-size: .875rem; color: var(--muted); }
 .role-menu { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem .65rem; }
 .role-menu select { width: auto; max-width: 100%; }

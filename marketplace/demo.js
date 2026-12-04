@@ -83,8 +83,19 @@ function feedback(message, error = true) {
 const option = (value, label, selected) =>
   '<option value="' + esc(value) + '"' + (selected === value ? ' selected' : '') + '>' + esc(label) + '</option>';
 
+const navIcons = {
+  home: '<path d="m3 10 9-7 9 7v9a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2z"/><path d="M9 21v-7h6v7"/>',
+  sell: '<path d="M20 13.5 13.5 20a2 2 0 0 1-2.8 0L4 13.3a2 2 0 0 1-.6-1.4V5.5a2 2 0 0 1 2-2h6.4a2 2 0 0 1 1.4.6l6.7 6.6a2 2 0 0 1 .1 2.8Z"/><circle cx="8" cy="8" r="1"/>',
+  pickup: '<path d="M20 10c0 5-8 11-8 11S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.5"/>',
+  activity: '<path d="M20 13a3 3 0 0 1-3 3H9l-5 4v-4a2 2 0 0 1-2-2V7a3 3 0 0 1 3-3h12a3 3 0 0 1 3 3Z"/><path d="M7 8h8M7 12h5"/>',
+};
+
 function nav(view, label) {
-  return '<a href="' + url(view) + '"' + (view === page ? ' aria-current="page"' : '') + '>' + label + '</a>';
+  const current = view === page ? 'page' : view === 'home' && page === 'item' ? 'location' : '';
+  return '<a class="nav-icon" href="' + url(view) + '" aria-label="' + esc(label) + '"' +
+    (current ? ' aria-current="' + current + '"' : '') + '>' +
+    '<svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true" focusable="false">' +
+    navIcons[view] + '</svg><span class="nav-tooltip" aria-hidden="true">' + esc(label) + '</span></a>';
 }
 
 function fulfillment(item) {
@@ -383,7 +394,7 @@ function activity() {
 }
 
 function siteHeader() {
-  const menu = '<nav aria-label="Main navigation">' + nav('home','Home') + nav('sell','Sell') +
+  const menu = '<nav class="tab-nav" aria-label="Main navigation">' + nav('home','Home') + nav('sell','Sell') +
     nav('pickup','Pickup Guide') + (role === 'visitor' ? '' : nav('activity','Messages & orders')) +
     '</nav>';
   const roleMenu = '<label class="role-menu">Demo role<select id="role">' +

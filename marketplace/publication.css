@@ -24,7 +24,7 @@ header { background: var(--paper); border-top: .35rem solid var(--action); }
 .edition-meta { padding-top: .5rem; }
 .edition-meta > p { margin: 0; font-size: .86rem; font-weight: 700; }
 .edition-nav { border-top: 3px double var(--ink); border-bottom: 1px solid var(--ink); padding: .35rem 0; }
-.edition-nav nav a { font-family: Newsreader, Georgia, serif; font-size: 1.12rem; padding-inline: .2rem; }
+.edition-nav .nav-icon[aria-current], .edition-nav .nav-icon:hover { background: var(--wash); }
 .edition-meta select { border-color: var(--line); background: var(--panel); min-height: 2.5rem; }
 .main { padding-top: 1.4rem; }
 h1, h2, h3 { font-family: Newsreader, Georgia, serif; font-weight: 650; letter-spacing: -.045em; }
