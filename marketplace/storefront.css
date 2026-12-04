@@ -20,8 +20,16 @@ header { border: 0; background: var(--paper); }
 .header { padding-block: .95rem; }
 .wordmark { color: var(--action-hover); font-size: clamp(1.35rem,3vw,1.95rem); font-weight: 850; letter-spacing: -.04em; }
 .wordmark span { color: var(--ink); }
-.tab-nav a { border: 0; border-radius: 2rem; }
-.tab-nav a[aria-current], .tab-nav a:hover { background: #f5d9d7; color: var(--action-hover); }
+.tab-nav {
+  --nav-radius: 2rem;
+  --nav-hover: #f7e5e0;
+  --nav-active-bg: #f0d0ce;
+  --nav-lift: -1px;
+  padding: .12rem;
+  border: 1px solid #ecd7d2;
+  border-radius: 2rem;
+  background: #fffdf9;
+}
 .role-menu select { background: white; border-color: #aa7e87; border-radius: .5rem; }
 .shop-toolbar { background: #67243c; color: white; }
 .shop-toolbar .demo-note { color: inherit; padding-block: .45rem; }

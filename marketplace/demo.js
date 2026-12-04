@@ -86,6 +86,8 @@ function url(view, id) {
   return './?' + query;
 }
 
+const pickupSettings = url('settings') + '#pickup-guide';
+
 function feedback(message, error = true) {
   const status = document.querySelector('#feedback');
   status.textContent = message;
@@ -208,8 +210,7 @@ function home() {
       '<div class="section-top">' + heading + count + '</div><table role="table" class="board-table" aria-labelledby="listing-heading">' +
       '<thead><tr><th scope="col">Item</th><th scope="col">Price</th><th scope="col">Condition</th><th scope="col">Fulfillment</th><th scope="col">Status</th></tr></thead>' +
       '<tbody role="rowgroup" id="results"></tbody></table></section>' +
-      '<aside class="board-help"><h2>Before you make an offer</h2><p>Compare the condition and pickup location in the table, then open the item for photos, included parts, and contact options.</p><a href="' +
-      url('pickup') + '">Campus pickup and shipping guide</a></aside></div>';
+      '<aside class="board-help"><h2>Before you make an offer</h2><p>Compare the condition and pickup location in the table, then open the item for photos, included parts, and contact options.</p></aside></div>';
   }
   const results = '<section id="listings" aria-labelledby="listing-heading"><div class="section-top">' +
     heading + count + '</div><div id="results" class="listings"></div></section>';
@@ -217,11 +218,11 @@ function home() {
     return intro + '<div class="shop-layout"><aside aria-label="Catalog filters"><h2>Categories</h2>' +
       shortcut + search + '</aside>' + results + '</div>' +
       '<section class="shop-handoff"><div><h2>From listing to handoff</h2><p>Choose campus pickup or shipping on eligible items, then check the description and message the seller.</p></div><a class="button outline" href="' +
-      url('pickup') + '">Plan the handoff</a></section>';
+      pickupSettings + '">Pickup settings</a></section>';
   }
   return intro + '<div class="wrap edition-layout"><div>' + search + results + '</div>' +
     '<aside class="edition-sidebar"><section class="campus-note"><h2>Meet on campus</h2><p>Pickup listings name a spot near class, like the Campus Center lobby or the Van Houten Library entrance.</p><a href="' +
-    url('pickup') + '">Open the pickup guide</a></section><section class="campus-note"><h2>Browse by section</h2>' +
+    pickupSettings + '">Pickup settings</a></section><section class="campus-note"><h2>Browse by section</h2>' +
     shortcut + '</section><section class="campus-note"><h2>For student sellers</h2><p>Clear out a dorm drawer or pass on last semester’s books.</p><a href="' +
     url('sell') + '">Create a listing</a></section></aside></div>';
 }
@@ -329,7 +330,7 @@ function itemView() {
     : '<p>Agree on a public meetup time at ' + esc(item.pickup || 'the campus location') + '. Inspect the item before deciding whether to use checkout.</p>';
   return '<p class="back-link"><a href="./#listings">Back to listings</a></p><h1>' + esc(item.title) + '</h1>' +
     '<div class="detail-layout"><div>' + listingBody(item) + '<section class="panel handoff-panel"><h2>Plan the handoff</h2>' +
-    exchange + '<a href="' + url('pickup') + '">Pickup and shipping guide</a></section></div>' +
+    exchange + '<a href="' + pickupSettings + '">Pickup settings</a></section></div>' +
     '<aside class="detail-actions"><section class="panel contact-panel"><h2>Contact the seller</h2><p>Ask about condition, what’s included, or a time to meet.</p>' +
     contact(item) + '</section>' + orderPanel(item) + '</aside></div>' +
     (related.length ? '<section class="content-section related-listings"><h2>More in ' + esc(item.category) + '</h2><ul>' +
@@ -362,7 +363,7 @@ function sell() {
     '<ul class="step-list"><li><strong>Name the exact item.</strong> Add the model, size, or edition when you know it.</li>' +
     '<li><strong>Show the condition.</strong> Mention wear and what’s included. Use a photo of the actual item when possible.</li>' +
     '<li><strong>Set the handoff.</strong> Choose shipping, pickup, or both. For campus pickup, name a public spot.</li></ul>' +
-    '<a href="' + url('pickup') + '">Read the pickup and shipping guide</a></aside>';
+    '<a href="' + pickupSettings + '">Pickup settings</a></aside>';
   if (role !== 'seller') {
     return '<section class="page-lead"><h1>Sell an item</h1><p class="lede">List a textbook, a piece of tech, or something from your dorm.</p></section>' +
       '<div class="sell-workspace"><section class="panel"><h2>Try the seller workspace</h2><p>Enter an item and preview how it will appear to buyers. After saving, use My listings to edit its details or mark it sold.</p>' +
@@ -477,7 +478,7 @@ function settings() {
     '</strong></p><div class="contact-actions">' + Object.entries(roles).filter(([value]) => value !== role)
       .map(([value, label]) => '<button type="button" class="outline" data-action="switch-role" data-role="' + value +
       '">Use ' + label.toLowerCase() + '</button>').join('') +
-    '</div></section><section class="panel"><h2>Pickup &amp; shipping</h2><p>Find campus meetup locations and see what to do before and after a handoff.</p>' +
+    '</div></section><section class="panel" id="pickup-guide"><h2>Pickup &amp; shipping</h2><p>Find campus meetup locations and see what to do before and after a handoff.</p>' +
     '<a class="button outline" href="' + url('pickup') + '">Open Pickup Guide</a></section>' +
     '<section class="panel"><h2>Local demo data</h2><p>Download a JSON copy of this edition’s saved listings, messages, orders, and settings.</p>' +
     '<button type="button" class="outline" data-action="export-demo">Download demo data</button></section></div>';
@@ -518,7 +519,7 @@ function render() {
     '<main class="wrap main" id="main" tabindex="-1"><p id="feedback" tabindex="-1" role="status"></p>' +
     content + '</main><footer class="wrap"><div class="footer-layout"><div><strong>Campus Marketplace</strong><p>NJIT student project · Simulated accounts, messages, and payments</p></div>' +
     '<nav aria-label="Footer navigation"><a href="./#listings">Browse listings</a><a href="' + url('sell') +
-    '">Post or manage an item</a><a href="' + url('pickup') + '">Plan a handoff</a></nav></div>' +
+    '">Post or manage an item</a><a href="' + url('settings') + '">Demo settings</a></nav></div>' +
     '<details><summary>Photo credits</summary><p><a href="https://commons.wikimedia.org/wiki/File:NJIT-Eberhardt-Hall.jpg">Eberhardt Hall photo</a> by Andrew nyr, ' +
     '<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Cropped for the page layouts.</p><ul>' +
     Object.values(referencePhotos).map(([file, label, license]) => '<li><a href="https://commons.wikimedia.org/wiki/File:' +

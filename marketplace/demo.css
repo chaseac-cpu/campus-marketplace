@@ -39,7 +39,7 @@ header { border-top: .25rem solid var(--action); background: white; }
 nav { display: flex; flex-wrap: wrap; gap: .45rem 1.1rem; }
 nav a { color: var(--ink); padding-block: .35rem; text-decoration: none; font-weight: 650; border-bottom: 2px solid transparent; }
 nav a:hover, nav a[aria-current] { color: var(--action-hover); border-color: var(--action); }
-.tab-nav { gap: .35rem; flex-wrap: nowrap; }
+.tab-nav { gap: .25rem; flex-wrap: nowrap; }
 .tab-nav .nav-icon {
   position: relative;
   display: grid;
@@ -47,8 +47,35 @@ nav a:hover, nav a[aria-current] { color: var(--action-hover); border-color: var
   width: 2.75rem;
   height: 2.75rem;
   padding: 0;
+  border: 0;
+  border-radius: var(--nav-radius, .35rem);
+  color: var(--nav-color, var(--ink));
+  transition: color 150ms ease-out, background-color 150ms ease-out;
 }
-.nav-icon svg { width: 1.4rem; height: 1.4rem; }
+.tab-nav .nav-icon:hover, .tab-nav .nav-icon:focus-visible {
+  background-color: var(--nav-hover, var(--wash));
+  color: var(--nav-selected, var(--action-hover));
+}
+.tab-nav .nav-icon[aria-current] {
+  background-color: var(--nav-active-bg, transparent);
+  color: var(--nav-selected, var(--action-hover));
+}
+.nav-icon::after {
+  content: "";
+  position: absolute;
+  bottom: .22rem;
+  left: 50%;
+  width: var(--nav-underline-width, 1.05rem);
+  height: 2px;
+  border-radius: 1px;
+  background: var(--nav-indicator, var(--action));
+  opacity: 0;
+  transform: translateX(-50%) scaleX(.4);
+  transition: opacity 150ms ease-out, transform 150ms ease-out;
+}
+.nav-icon[aria-current]::after { opacity: 1; transform: translateX(-50%) scaleX(1); }
+.nav-icon svg { width: 1.4rem; height: 1.4rem; transition: transform 150ms ease-out; }
+.nav-icon:hover svg { transform: translateY(var(--nav-lift, 0)); }
 .nav-count {
   position: absolute;
   top: .13rem;
@@ -67,7 +94,7 @@ nav a:hover, nav a[aria-current] { color: var(--action-hover); border-color: var
   z-index: 3;
   top: calc(100% + .35rem);
   left: 50%;
-  transform: translateX(-50%);
+  transform: translate(var(--tooltip-x, -50%), -2px);
   width: max-content;
   padding: .28rem .55rem;
   border-radius: .25rem;
@@ -75,11 +102,28 @@ nav a:hover, nav a[aria-current] { color: var(--action-hover); border-color: var
   color: #fff;
   font: 650 .8rem/1.35 system-ui, sans-serif;
   visibility: hidden;
+  opacity: 0;
+  transition: opacity 140ms ease-out, transform 140ms ease-out;
   pointer-events: none;
 }
-.nav-icon:hover .nav-tooltip, .nav-icon:focus-visible .nav-tooltip { visibility: visible; }
-.nav-icon:first-child .nav-tooltip { left: 0; transform: none; }
-.nav-icon:last-child .nav-tooltip { right: 0; left: auto; transform: none; }
+.nav-icon:hover .nav-tooltip, .nav-icon:focus-visible .nav-tooltip {
+  visibility: visible;
+  opacity: 1;
+  transform: translate(var(--tooltip-x, -50%), 0);
+}
+.nav-icon:first-child .nav-tooltip { left: 0; --tooltip-x: 0%; }
+.nav-icon:last-child .nav-tooltip { right: 0; left: auto; --tooltip-x: 0%; }
+@view-transition { navigation: auto; }
+::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) {
+  animation-duration: 150ms;
+  animation-timing-function: ease-out;
+}
+@media (prefers-reduced-motion: reduce) {
+  @view-transition { navigation: none; }
+  ::view-transition-group(root), ::view-transition-old(root), ::view-transition-new(root) { animation: none; }
+  .tab-nav .nav-icon, .nav-icon::after, .nav-icon svg, .nav-tooltip { transition: none; }
+  .nav-icon:hover svg { transform: none; }
+}
 .demo-note { margin: 0; font-size: .875rem; color: var(--muted); }
 .role-menu { display: flex; align-items: center; flex-wrap: wrap; gap: .35rem .65rem; }
 .role-menu select { width: auto; max-width: 100%; }

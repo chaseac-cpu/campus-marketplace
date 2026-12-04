@@ -21,11 +21,20 @@ body {
 .wrap { width: min(76rem,calc(100% - 2rem)); }
 header { border-top-color: #b00d23; background: #14283e; }
 .header { padding-block: .7rem; }
-.wordmark, .tab-nav a { color: #fff; }
+.wordmark { color: #fff; }
 .wordmark { font: 760 1rem/1.25 ui-monospace, Consolas, monospace; letter-spacing: .055em; }
 .wordmark span { border-left: 1px solid #a9bdd0; margin-left: .4rem; padding-left: .55rem; }
-.tab-nav a { border: 1px solid transparent; }
-.tab-nav a[aria-current], .tab-nav a:hover { color: #14283e; background: #e1ebf4; border-color: #e1ebf4; }
+.tab-nav {
+  --nav-color: #edf5fc;
+  --nav-hover: #29455f;
+  --nav-selected: #d9efff;
+  --nav-active-bg: #2a4965;
+  --nav-indicator: #acd8f5;
+  border: 1px solid #3f5870;
+  border-radius: .55rem;
+  padding: .12rem;
+  background: #1b334a;
+}
 header a:focus-visible { outline-color: #ffd67f; }
 .board-toolbar { background: #dde8f2; border-bottom: 1px solid var(--line); }
 .demo-inner { padding-block: .55rem; }
