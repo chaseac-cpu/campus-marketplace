@@ -58,9 +58,9 @@ input, select, textarea { border-radius: .5rem; border-color: #aa7e87; }
 .collection-list p, .collection-text p { margin: .12rem 0 0; color: var(--muted); }
 .product { min-width: 0; border: 1px solid var(--line); background: var(--panel); border-radius: .85rem; }
 .product-image { display: block; border-radius: .85rem .85rem 0 0; overflow: hidden; background: var(--collection, var(--wash)); }
-.product-image .photo { aspect-ratio: 1.45; }
+.product-image .photo { aspect-ratio: 1.45; object-fit: contain; }
 .product-image .photo.reference, .item-detail[data-collection] .photo { background: var(--collection, var(--wash)); }
-[data-display="compact"] .product-image .photo.reference { object-fit: cover; }
+[data-display="compact"] .product-image .photo { object-fit: cover; }
 .product-copy { padding: .65rem .8rem .8rem; overflow-wrap: anywhere; }
 .product-copy p { margin: .2rem 0; }
 .product-copy h4 { margin: .2rem 0 .35rem; font-size: 1.12rem; line-height: 1.2; letter-spacing: -.02em; }
