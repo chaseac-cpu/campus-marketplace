@@ -64,7 +64,7 @@ function preferences() {
 }
 
 const {category, max, sold} = preferences();
-const filters = {search: '', category, max, sold};
+const filters = {search: '', pickup: '', category, max, sold};
 
 function save(update) {
   const next = structuredClone(load());
@@ -177,7 +177,8 @@ function matching() {
   const items = state.listings.filter(item => (filters.sold || !item.sold) &&
     (!filters.category || filters.category === item.category) &&
     (filters.max === '' || item.price <= Number(filters.max)) &&
-    [item.title, item.description, item.category].some(value => String(value).toLowerCase().includes(search)));
+    (!filters.pickup || (item.delivery !== 'shipping' && item.pickup === filters.pickup)) &&
+    [item.title, item.description, item.category, fulfillment(item)].some(value => String(value).toLowerCase().includes(search)));
   const sort = preferences().sort;
   if (sort === 'price-low') return items.sort((a, b) => a.price - b.price);
   if (sort === 'price-high') return items.sort((a, b) => b.price - a.price);
@@ -187,19 +188,25 @@ function matching() {
 
 function home() {
   const intro = {
-    publication: '<section class="edition-lead"><div class="wrap edition-cover"><div class="edition-headline"><h1>Secondhand<br> at NJIT</h1><p>Textbooks, calculators, and dorm gear you can pick up between classes.</p><a class="button" href="#listings">Find a listing</a></div></div><figure><img src="../assets/eberhardt-hall.jpg" alt="Eberhardt Hall on NJIT’s Newark campus" fetchpriority="high"><figcaption>Eberhardt Hall, Newark</figcaption></figure></section>',
+    publication: '<section class="edition-lead"><div class="wrap edition-cover"><div class="edition-headline"><h1>Secondhand<br> at NJIT</h1><p>Textbooks, calculators, and dorm gear you can pick up between classes.</p><a class="button" href="#filters">Find a listing</a></div></div><figure><img src="../assets/eberhardt-hall.jpg" alt="Eberhardt Hall on NJIT’s Newark campus" fetchpriority="high"><figcaption>Eberhardt Hall, Newark</figcaption></figure></section>',
     classifieds: '<div class="board-intro"><div><h1>Find it at NJIT</h1><p>Compare listings by price, condition, and pickup spot.</p></div><a class="button" href="' + url('sell') + '">Post an item</a></div>',
-    storefront: '<section class="catalog-title"><div><h1>Set up for the semester</h1><p>Used books, tech, and dorm gear from the NJIT campus community.</p><a class="button" href="#listings">Shop the catalog</a></div><figure><img src="../assets/field-lamp.jpg" alt="A brass adjustable desk lamp"><figcaption>Reference photo · Desk lamp</figcaption></figure></section>',
+    storefront: '<section class="catalog-title"><div><h1>Set up for the semester</h1><p>Used books, tech, and dorm gear from the NJIT campus community.</p><a class="button" href="#filters">Shop the catalog</a></div><figure><img src="../assets/field-lamp.jpg" alt="A brass adjustable desk lamp"><figcaption>Reference photo · Desk lamp</figcaption></figure></section>',
   }[edition];
   const shortcut = '<div class="category-strip" aria-label="Filter by category">' +
     ['', ...categories].map(category => '<button type="button" class="category-choice" data-category="' +
       esc(category) + '" aria-pressed="' + (filters.category === category) + '">' + esc(category || 'All items') + '</button>').join('') + '</div>';
-  const search = '<form id="filters" role="search" aria-label="Filter listings" class="filters">' +
-    '<label>Search listings<input name="search" type="search" placeholder="Calculator or textbook" value="' + esc(filters.search) + '"></label>' +
+  const locations = [...new Set(state.listings
+    .filter(item => item.delivery !== 'shipping' && item.pickup)
+    .map(item => item.pickup))].sort((a, b) => a.localeCompare(b));
+  const search = '<form id="filters" tabindex="-1" role="search" aria-label="Filter listings" class="filters">' +
+    '<label>Search listings<input name="search" type="search" placeholder="Item or pickup location" value="' + esc(filters.search) + '"></label>' +
     '<label>Category<select name="category">' + option('', 'All categories', filters.category) +
     categories.map(value => option(value, value, filters.category)).join('') + '</select></label>' +
     '<label>Max price ($)<input name="max" type="number" min="0" step="0.01" value="' + esc(filters.max) + '"></label>' +
-    '<button>Search</button><label class="check"><input type="checkbox" name="sold"' + (filters.sold ? ' checked' : '') +
+    '<button>Search</button>' +
+    '<label>Pickup location<select name="pickup">' + option('', 'Any location', filters.pickup) +
+    locations.map(value => option(value, value, filters.pickup)).join('') + '</select></label>' +
+    '<label class="check"><input type="checkbox" name="sold"' + (filters.sold ? ' checked' : '') +
     '> Include sold</label><button type="button" class="quiet" data-action="reset">Clear filters</button></form>';
   const heading = '<h2 id="listing-heading">' +
     ({publication: 'On the exchange', classifieds: 'For sale', storefront: 'Catalog'}[edition]) + '</h2>';
@@ -215,8 +222,8 @@ function home() {
   const results = '<section id="listings" aria-labelledby="listing-heading"><div class="section-top">' +
     heading + count + '</div><div id="results" class="listings"></div></section>';
   if (edition === 'storefront') {
-    return intro + '<div class="shop-layout"><aside aria-label="Catalog filters"><h2>Categories</h2>' +
-      shortcut + search + '</aside>' + results + '</div>' +
+    return intro + search + '<div class="shop-layout"><aside aria-label="Catalog categories"><h2>Categories</h2>' +
+      shortcut + '</aside>' + results + '</div>' +
       '<section class="shop-handoff"><div><h2>From listing to handoff</h2><p>Choose campus pickup or shipping on eligible items, then check the description and message the seller.</p></div><a class="button outline" href="' +
       pickupSettings + '">Pickup settings</a></section>';
   }
@@ -535,6 +542,7 @@ function updateFilters(form) {
   filters.search = data.get('search');
   filters.category = data.get('category');
   filters.max = data.get('max');
+  filters.pickup = data.get('pickup');
   filters.sold = data.has('sold');
   updateResults();
 }
@@ -613,11 +621,12 @@ app.addEventListener('click', event => {
       feedback('Notifications marked as read.', false);
     }
   } else if (action === 'reset') {
-    Object.assign(filters, {search: '', category: '', max: '', sold: false});
+    Object.assign(filters, {search: '', category: '', max: '', pickup: '', sold: false});
     const form = document.querySelector('#filters');
     form.elements.search.value = '';
     form.elements.category.value = '';
     form.elements.max.value = '';
+    form.elements.pickup.value = '';
     form.elements.sold.checked = false;
     updateResults();
     form.elements.search.focus();

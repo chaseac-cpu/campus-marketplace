@@ -49,8 +49,7 @@ input, select, textarea { border-radius: .5rem; border-color: #aa7e87; }
 .category-strip { display: grid; gap: .25rem; margin-bottom: .85rem; }
 .category-choice { text-align: left; background: transparent; color: var(--ink); border: 1px solid transparent; padding: .45rem .6rem; }
 .category-choice:hover, .category-choice[aria-pressed="true"] { background: var(--wash); border-color: var(--line); color: var(--action-hover); }
-.shop-layout .filters { grid-template-columns: minmax(0,1fr); background: transparent; padding: 0; border: 0; }
-.shop-layout .filters .quiet { padding-inline: 0; }
+.catalog-title + .filters { background: var(--panel); border-radius: .9rem; margin-bottom: 1.4rem; }
 .shop-layout .listings { display: grid; gap: 1.1rem; }
 [data-collection="books"] { --collection: #f3e2d1; }
 [data-collection="electronics"] { --collection: #e0edf8; }
@@ -93,13 +92,13 @@ body[data-page="sell"] .manage-list article { background: var(--panel); padding:
 @media (max-width: 42rem) {
   .shop-layout { grid-template-columns: minmax(0,1fr); }
   .shop-layout .category-strip { display: flex; flex-wrap: wrap; }
-  .shop-layout .filters { grid-template-columns: repeat(2,minmax(0,1fr)); }
+  .catalog-title + .filters { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
 @media (max-width: 32rem) {
   .catalog-title { grid-template-columns: minmax(0,1fr); }
-  .catalog-title img { max-height: 9rem; }
+  .catalog-title img { max-height: 7rem; }
   .item-detail { grid-template-columns: minmax(0,1fr); }
 }
 @media (max-width: 23rem) {
-  .shop-layout .filters, .collection-products { grid-template-columns: minmax(0,1fr); }
+  .catalog-title + .filters, .collection-products { grid-template-columns: minmax(0,1fr); }
 }
