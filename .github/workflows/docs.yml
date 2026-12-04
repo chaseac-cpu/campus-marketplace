@@ -1,7 +1,7 @@
-name: Build and publish VitePress
+name: Publish documentation and marketplace demos
 on:
   push:
-    branches: [main]
+    branches: [main, plan/campus-marketplace]
   workflow_dispatch:
 permissions:
   contents: read
@@ -22,6 +22,17 @@ jobs:
           node-version: 22
       - run: npm install --no-audit --no-fund
       - run: npm run docs:build
+      - name: Add the three marketplace demos
+        run: |
+          destination=docs/.vitepress/dist/marketplace
+          mkdir -p "$destination/assets"
+          cp marketplace/demo.js marketplace/demo-data.js marketplace/demo.css "$destination/"
+          cp marketplace/assets/eberhardt-hall.jpg marketplace/assets/listings.png "$destination/assets/"
+          for edition in publication classifieds storefront; do
+            mkdir -p "$destination/$edition"
+            cp "marketplace/$edition/index.html" "$destination/$edition/"
+            test -s "$destination/$edition/index.html"
+          done
       - name: Verify required published pages
         run: |
           for page in index research personas decisions design team varnit verification; do

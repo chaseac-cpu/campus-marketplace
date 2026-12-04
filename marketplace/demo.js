@@ -1,0 +1,431 @@
+import { categories, conditions, seed } from './demo-data.js';
+
+const edition = document.body.dataset.edition;
+const namespace = 'njit-marketplace-demo-v1:' + edition;
+const editions = {
+  publication: 'Student publication',
+  classifieds: 'Campus classifieds',
+  storefront: 'Campus storefront',
+};
+const roles = {visitor: 'Public visitor', buyer: 'Verified test buyer', seller: 'Verified test seller'};
+const pages = new Set(['home', 'sell', 'pickup', 'activity', 'item']);
+const params = new URLSearchParams(location.search);
+const page = pages.has(params.get('page')) ? params.get('page') : 'home';
+const itemId = params.get('item');
+const app = document.querySelector('#app');
+const currency = new Intl.NumberFormat('en-US', {style: 'currency', currency: 'USD'});
+const money = value => currency.format(value);
+const esc = value => String(value ?? '').replace(/[&<>"']/g, ch => ({
+  '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;',
+})[ch]);
+
+let role = 'visitor';
+try {
+  const storedRole = sessionStorage.getItem(namespace);
+  if (Object.hasOwn(roles, storedRole)) role = storedRole;
+} catch { /* The role stays in memory when browser storage is disabled. */ }
+
+function load() {
+  try {
+    const saved = JSON.parse(localStorage.getItem(namespace));
+    if (Array.isArray(saved?.listings) && saved.threads && saved.orders) return saved;
+  } catch { /* Start with demo fixtures when saved data is unavailable. */ }
+
+  const initial = seed();
+  try {
+    const legacy = JSON.parse(localStorage.getItem('njit-campus-marketplace-v1'));
+    if (Array.isArray(legacy)) {
+      const imported = legacy.filter(item => item?.id && item.title && item.pickup);
+      initial.listings.unshift(...imported.map(item => ({...item, delivery: 'pickup'})));
+    }
+  } catch { /* Older saved listings are optional. */ }
+  return initial;
+}
+
+let state = load();
+let draft = null;
+let revealed = false;
+const filters = {search: '', category: '', max: '', sold: false};
+
+function save(update) {
+  const next = structuredClone(load());
+  update(next);
+  try {
+    localStorage.setItem(namespace, JSON.stringify(next));
+  } catch {
+    feedback('The browser could not save this change. Try a smaller photo or enable site storage.');
+    return false;
+  }
+  state = next;
+  return true;
+}
+
+function url(view, id) {
+  if (view === 'home') return './';
+  const query = new URLSearchParams({page: view});
+  if (id) query.set('item', id);
+  return './?' + query;
+}
+
+function feedback(message, error = true) {
+  const status = document.querySelector('#feedback');
+  status.textContent = message;
+  status.dataset.error = String(error);
+  status.focus();
+}
+
+const option = (value, label, selected) =>
+  '<option value="' + esc(value) + '"' + (selected === value ? ' selected' : '') + '>' + esc(label) + '</option>';
+
+function nav(view, label) {
+  return '<a href="' + url(view) + '"' + (view === page ? ' aria-current="page"' : '') + '>' + label + '</a>';
+}
+
+function fulfillment(item) {
+  if (item.delivery === 'shipping') return 'Shipping';
+  return (item.pickup || 'Campus pickup') + (item.delivery === 'both' ? ' · Shipping available' : '');
+}
+
+function photo(item) {
+  if (item.sample) return '<div class="photo sample sample-' + esc(item.sample) + '" aria-hidden="true"></div>';
+  if (/^data:image\/(jpeg|png|webp|gif);base64,/i.test(item.photo ?? '')) {
+    return '<img class="photo" src="' + esc(item.photo) + '" alt="' + esc(item.title) + '">';
+  }
+  return '<div class="photo placeholder">No photo</div>';
+}
+
+function badge(item) {
+  return '<span class="status' + (item.sold ? ' sold' : '') + '">' + (item.sold ? 'Sold' : 'Available') + '</span>';
+}
+
+function card(item) {
+  const link = url('item', item.id);
+  return '<article class="listing">' + photo(item) + '<div class="listing-copy"><p class="category">' +
+    esc(item.category) + (item.sample ? ' · Sample image' : '') + '</p><h3><a href="' + link + '">' +
+    esc(item.title) + '</a></h3><div class="facts"><strong>' + money(item.price) +
+    '</strong>' + badge(item) + '</div><p>' + esc(item.condition) + ' · ' + esc(fulfillment(item)) + '</p></div></article>';
+}
+
+function matching() {
+  const search = filters.search.trim().toLowerCase();
+  return state.listings.filter(item => (filters.sold || !item.sold) &&
+    (!filters.category || filters.category === item.category) &&
+    (filters.max === '' || item.price <= Number(filters.max)) &&
+    [item.title, item.description, item.category].some(value => String(value).toLowerCase().includes(search)));
+}
+
+function home() {
+  const intro = {
+    publication: '<section class="campus-hero"><div><p class="kicker">University Heights, Newark</p><h1>Between classes.<br>Between neighbors.</h1><p>Used textbooks, tech, and dorm essentials from the NJIT campus community.</p><a class="button light" href="#listings">Explore listings</a></div></section>',
+    classifieds: '<section class="board-intro"><div><p class="kicker">NJIT Campus Marketplace</p><h1>Campus classifieds</h1><p>Find campus essentials by item, category, and price.</p></div><a href="' + url('sell') + '">Post a listing</a></section>',
+    storefront: '<section class="shop-intro"><div><p class="kicker">Shop the NJIT campus</p><h1>Give used essentials a second home.</h1><p>Explore books, electronics, and everyday gear.</p></div><div class="shop-photo"></div></section>',
+  }[edition];
+  const shortcut = edition === 'storefront' ? '<div class="category-strip" aria-label="Filter by category">' +
+    ['', ...categories].map(category => '<button type="button" class="category-choice" data-category="' +
+      esc(category) + '" aria-pressed="' + (filters.category === category) + '">' + esc(category || 'All items') + '</button>').join('') + '</div>' : '';
+  return intro + '<section id="listings" class="listing-area" aria-labelledby="listing-heading"><h2 id="listing-heading">' +
+    (edition === 'publication' ? 'The campus exchange' : 'Browse listings') + '</h2>' + shortcut +
+    '<form id="filters" role="search" aria-label="Filter listings" class="filters">' +
+    '<label>Search listings<input name="search" type="search" placeholder="Calculator or textbook" value="' + esc(filters.search) + '"></label>' +
+    '<label>Category<select name="category">' + option('', 'All categories', filters.category) +
+    categories.map(value => option(value, value, filters.category)).join('') + '</select></label>' +
+    '<label>Max price ($)<input name="max" type="number" min="0" step="0.01" value="' + esc(filters.max) + '"></label>' +
+    '<button>Search</button><label class="check"><input type="checkbox" name="sold"' + (filters.sold ? ' checked' : '') +
+    '> Include sold</label><button type="button" class="quiet" data-action="reset">Clear filters</button></form>' +
+    '<p id="count" class="muted" role="status" tabindex="-1"></p><div id="results" class="listings"></div></section>';
+}
+
+function updateResults() {
+  const items = matching();
+  document.querySelector('#count').textContent = items.length
+    ? items.length + (items.length === 1 ? ' listing' : ' listings')
+    : 'No listings match. Clear filters or try a different search.';
+  document.querySelector('#results').innerHTML = items.map(card).join('');
+  for (const button of document.querySelectorAll('[data-category]')) {
+    button.setAttribute('aria-pressed', String(button.dataset.category === filters.category));
+  }
+}
+
+function guide() {
+  return '<h1>Campus pickup guide</h1><p class="lede">Agree on a public meetup spot and a time both people can make.</p>' +
+    '<div class="guide"><section><h2>Know your landmark</h2><p>Sample listings use the Campus Center lobby and Van Houten Library entrance.</p>' +
+    '<ul><li><a href="https://www.njit.edu/campus-parking-maps">NJIT campus map</a></li>' +
+    '<li><a href="https://library.njit.edu/aboutus/contact/Directions.php">Van Houten Library directions</a></li></ul></section>' +
+    '<section><h2>At the handoff</h2><p>Confirm the location before leaving. Inspect the item before you choose simulated checkout, and keep private addresses out of listing descriptions.</p></section></div>';
+}
+
+function gate(required) {
+  return '<p class="panel">Choose the ' + roles[required] +
+    ' role in the demo role menu to use this feature.</p>';
+}
+
+function listingBody(item) {
+  return '<div class="item-detail">' + photo(item) + '<div><p class="category">' +
+    esc(item.category) + (item.sample ? ' · Sample image' : '') + '</p><div class="facts"><strong>' + money(item.price) +
+    '</strong>' + badge(item) + '</div><p><strong>Condition</strong> ' + esc(item.condition) +
+    '</p><p><strong>Fulfillment</strong> ' + esc(fulfillment(item)) +
+    '</p><p class="description">' + esc(item.description) + '</p></div></div>';
+}
+
+function contact(item) {
+  if (role === 'visitor') return gate('buyer');
+  if (role === 'seller') return '<p><a href="' + url('activity', item.id) + '">Open buyer messages</a></p>';
+  return '<div class="contact-actions"><a class="button" href="' + url('activity', item.id) +
+    '">Message seller</a><button class="outline" type="button" data-action="email">' +
+    (revealed ? 'Hide seller email' : 'Show seller email') + '</button></div>' +
+    (revealed ? '<p><strong>Fictional seller email</strong> seller@njit.example</p>' : '');
+}
+
+function orderPanel(item) {
+  const order = state.orders[item.id];
+  if (role === 'visitor') return '';
+  if (!order) {
+    if (role !== 'buyer' || item.sold) return '';
+    const methods = item.delivery === 'both' ? ['pickup', 'shipping'] : [item.delivery];
+    return '<section class="panel"><h2>Arrange an exchange</h2><form id="order" data-id="' + esc(item.id) +
+      '"><label>Fulfillment<select name="method">' + methods.map(method =>
+        option(method, method === 'pickup' ? 'Campus pickup' : 'Shipping')).join('') +
+      '</select></label><button>Create test order</button></form></section>';
+  }
+  const actions = [];
+  if (role === 'buyer' && order.status === 'awaiting pickup') actions.push(['inspect', 'Mark inspected']);
+  if (role === 'buyer' && ['inspected', 'awaiting payment choice'].includes(order.status)) {
+    actions.push(['pay', 'Simulate payment'], ['skip', 'Continue without checkout']);
+  }
+  if (role === 'seller' && order.status === 'awaiting shipment') actions.push(['ship', 'Mark shipped']);
+  if (role === 'buyer' && order.status === 'shipped') actions.push(['receive', 'Mark received']);
+  return '<section class="panel"><h2>Test order</h2><p><strong>' + esc(order.method === 'pickup' ? 'Pickup' : 'Shipping') +
+    '</strong> · ' + esc(order.status) + '</p><p>Payment ' + esc(order.payment ?? 'not selected') +
+    '</p><div class="contact-actions">' + actions.map(([action, label]) =>
+      '<button type="button" data-action="' + action + '" data-id="' + esc(item.id) + '">' + label + '</button>').join('') +
+    '</div><p class="muted">All order actions are simulated.</p></section>';
+}
+
+function itemView() {
+  const item = state.listings.find(entry => entry.id === itemId);
+  if (!item) return '<h1>Listing unavailable</h1><p><a href="./#listings">Back to listings</a></p>';
+  return '<p><a href="./#listings">Back to listings</a></p><h1>' + esc(item.title) + '</h1>' + listingBody(item) +
+    '<section class="panel"><h2>Contact the seller</h2>' + contact(item) + '</section>' + orderPanel(item);
+}
+
+function editorForm(item) {
+  const field = (name, label, attributes = '') => '<label>' + label + '<input name="' + name +
+    '" value="' + esc(item[name]) + '" ' + attributes + '></label>';
+  return '<form id="editor"><div class="form-grid">' +
+    field('title', 'Item title', 'required maxlength="80"') +
+    field('price', 'Price ($)', 'type="number" required min="0" max="99999" step="0.01"') +
+    '<label>Category<select name="category" required>' + option('', 'Choose a category', item.category) +
+    categories.map(value => option(value, value, item.category)).join('') + '</select></label>' +
+    '<label>Condition<select name="condition" required>' + option('', 'Choose a condition', item.condition) +
+    conditions.map(value => option(value, value, item.condition)).join('') + '</select></label>' +
+    '<label>Fulfillment<select name="delivery">' + option('pickup', 'Campus pickup', item.delivery) +
+    option('shipping', 'Shipping', item.delivery) + option('both', 'Pickup and shipping', item.delivery) + '</select></label>' +
+    field('pickup', 'Public pickup location', 'maxlength="120"') + '</div>' +
+    '<label>Description<textarea name="description" required maxlength="650" rows="4">' + esc(item.description) +
+    '</textarea></label><label>Photo (optional, up to 1 MB)<input name="photo" type="file" accept="image/jpeg,image/png,image/webp,image/gif"></label>' +
+    (item.photo ? '<label class="check"><input type="checkbox" name="removePhoto"> Remove current photo</label>' : '') +
+    '<button>Preview listing</button></form>';
+}
+
+function sell() {
+  if (role !== 'seller') return '<h1>Sell an item</h1>' + gate('seller');
+  const existing = state.listings.find(item => item.id === itemId);
+  const editable = draft ?? existing ?? {delivery: 'pickup'};
+  return '<h1>' + (existing ? 'Edit listing' : 'Sell an item') + '</h1><p class="lede">Describe the item, set a price, and choose how it reaches the buyer.</p>' +
+    '<section class="panel">' + editorForm(editable) + '</section>' +
+    '<section id="my-listings" class="listing-area"><h2>My listings</h2><div class="manage-list">' +
+    state.listings.map(item => '<article><div><strong>' + esc(item.title) + '</strong> ' + badge(item) +
+    '</div><div class="contact-actions"><a href="' + url('sell', item.id) + '">Edit<span class="sr-only"> ' + esc(item.title) +
+    '</span></a><button type="button" class="outline" data-action="sold" data-id="' + esc(item.id) + '">' +
+    (item.sold ? 'Mark available' : 'Mark sold') + '<span class="sr-only"> ' + esc(item.title) +
+    '</span></button></div></article>').join('') + '</div></section>';
+}
+
+function activity() {
+  if (role === 'visitor') return '<h1>Messages and orders</h1>' + gate('buyer');
+  const item = state.listings.find(entry => entry.id === itemId);
+  const related = state.listings.filter(entry => state.threads[entry.id] || state.orders[entry.id]);
+  const list = '<ul class="activity-list">' + related.map(entry =>
+    '<li><a href="' + url('activity', entry.id) + '">' + esc(entry.title) + '</a></li>').join('') + '</ul>';
+  if (!item) return '<h1>Messages and orders</h1><p class="lede">Choose a seeded conversation or order to try the demo.</p>' + list;
+  const messages = state.threads[item.id] ?? [];
+  return '<p><a href="' + url('activity') + '">All activity</a></p><h1>' + esc(item.title) + '</h1>' +
+    '<section class="panel"><h2>Messages</h2><ol class="thread">' + messages.map(msg =>
+    '<li><strong>' + esc(roles[msg.role] ?? msg.role) + '</strong><p>' + esc(msg.body) + '</p></li>').join('') +
+    '</ol>' + (!messages.length ? '<p>No messages yet.</p>' : '') +
+    '<form id="message" data-id="' + esc(item.id) + '"><label>Demo message<textarea name="body" rows="3" required maxlength="400"></textarea></label>' +
+    '<button>Send simulated message</button></form></section>' + orderPanel(item);
+}
+
+function render() {
+  const content = {home, sell, pickup: guide, activity, item: itemView}[page]();
+  app.innerHTML = '<a class="skip" href="#main">Skip to main content</a><header><div class="wrap header">' +
+    '<a class="wordmark" href="./">Campus Marketplace</a><nav aria-label="Main navigation">' + nav('home','Home') + nav('sell','Sell') +
+    nav('pickup','Pickup Guide') + (role === 'visitor' ? '' : nav('activity','Messages & orders')) +
+    '</nav></div></header><div class="demo-bar"><div class="wrap demo-inner"><p><strong>' + editions[edition] +
+    '</strong> · Class demo. Activity is saved in this browser.</p><label>Demo role<select id="role">' +
+    Object.entries(roles).map(([value, label]) => option(value, label, role)).join('') +
+    '</select></label></div></div><main class="wrap main" id="main" tabindex="-1"><p id="feedback" tabindex="-1" role="status"></p>' +
+    content + '</main><footer class="wrap"><p>NJIT student project · Simulated accounts, messages, and payments</p>' +
+    '<p><a href="https://commons.wikimedia.org/wiki/File:NJIT-Eberhardt-Hall.jpg">Eberhardt Hall photo</a> by Andrew nyr, ' +
+    '<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Cropped and tinted where used. Sample item images are illustrative.</p>' +
+    '</footer><dialog id="preview" aria-labelledby="preview-title"></dialog>';
+  if (page === 'home') updateResults();
+}
+
+function updateFilters(form) {
+  const data = new FormData(form);
+  filters.search = data.get('search');
+  filters.category = data.get('category');
+  filters.max = data.get('max');
+  filters.sold = data.has('sold');
+  updateResults();
+}
+
+function changeOrder(action, id) {
+  const current = state.orders[id];
+  const allowed = {
+    inspect: ['buyer', 'awaiting pickup', 'inspected'],
+    ship: ['seller', 'awaiting shipment', 'shipped'],
+    receive: ['buyer', 'shipped', 'complete'],
+  };
+  let updated;
+  if (action === 'pay' || action === 'skip') {
+    if (role !== 'buyer' || !['inspected', 'awaiting payment choice'].includes(current?.status)) return;
+    updated = {...current, payment: action === 'pay' ? 'simulated' : 'handled outside checkout',
+      status: current.method === 'pickup' ? 'complete' : 'awaiting shipment'};
+  } else {
+    const [requiredRole, from, to] = allowed[action];
+    if (role !== requiredRole || current?.status !== from) return;
+    updated = {...current, status: to};
+  }
+  if (save(next => { next.orders[id] = updated; })) {
+    render();
+    feedback('Order updated: ' + updated.status + '.', false);
+  }
+}
+
+app.addEventListener('change', event => {
+  if (event.target.id !== 'role') return;
+  role = event.target.value;
+  try { sessionStorage.setItem(namespace, role); } catch { /* In-memory role still works. */ }
+  draft = null;
+  revealed = false;
+  render();
+  document.querySelector('#role').focus();
+});
+
+app.addEventListener('input', event => {
+  if (event.target.form?.id === 'filters') updateFilters(event.target.form);
+});
+
+app.addEventListener('click', event => {
+  const button = event.target.closest('button[data-action], button[data-category]');
+  if (!button) return;
+  const {action, id, category} = button.dataset;
+  if (category !== undefined) {
+    document.querySelector('#filters').elements.category.value = category;
+    updateFilters(document.querySelector('#filters'));
+  } else if (action === 'reset') {
+    Object.assign(filters, {search: '', category: '', max: '', sold: false});
+    const form = document.querySelector('#filters');
+    form.elements.search.value = '';
+    form.elements.category.value = '';
+    form.elements.max.value = '';
+    form.elements.sold.checked = false;
+    updateResults();
+    form.elements.search.focus();
+  } else if (action === 'email' && role === 'buyer') {
+    revealed = !revealed;
+    render();
+    document.querySelector('[data-action="email"]').focus();
+  } else if (action === 'sold' && role === 'seller') {
+    if (save(next => {
+      const listing = next.listings.find(item => item.id === id);
+      if (listing) listing.sold = !listing.sold;
+    })) {
+      render();
+      feedback('Listing availability updated.', false);
+    }
+  } else if (action === 'close') {
+    document.querySelector('#preview').close();
+  } else if (action === 'save-draft' && role === 'seller' && draft) {
+    const item = draft;
+    document.querySelector('#preview').close();
+    if (save(next => {
+      const index = next.listings.findIndex(entry => entry.id === item.id);
+      if (index === -1) next.listings.unshift(item);
+      else next.listings[index] = item;
+    })) {
+      draft = null;
+      render();
+      feedback('Listing saved in this browser.', false);
+    }
+  } else if (['inspect', 'pay', 'skip', 'ship', 'receive'].includes(action)) {
+    changeOrder(action, id);
+  }
+});
+
+app.addEventListener('submit', async event => {
+  event.preventDefault();
+  const form = event.target;
+  const data = new FormData(form);
+  const id = form.dataset.id;
+  if (form.id === 'filters') {
+    updateFilters(form);
+    document.querySelector('#count').focus();
+  } else if (form.id === 'message' && role !== 'visitor') {
+    const body = data.get('body').trim();
+    if (!body) return feedback('Enter a message before sending.');
+    if (save(next => { (next.threads[id] ??= []).push({role, body}); })) {
+      render();
+      feedback('Message saved in this browser.', false);
+    }
+  } else if (form.id === 'order' && role === 'buyer') {
+    const method = data.get('method');
+    const item = state.listings.find(entry => entry.id === id);
+    if (!item || item.sold || state.orders[id] || !['pickup', 'shipping'].includes(method) ||
+        (item.delivery !== 'both' && item.delivery !== method)) return feedback('This order is unavailable.');
+    if (save(next => { next.orders[id] ??= {method, status: method === 'pickup' ? 'awaiting pickup' : 'awaiting payment choice'}; })) {
+      render();
+      feedback('Test order created.', false);
+    }
+  } else if (form.id === 'editor' && role === 'seller') {
+    const title = data.get('title').trim();
+    const description = data.get('description').trim();
+    const pickup = data.get('pickup').trim();
+    const delivery = data.get('delivery');
+    if (!title || !description || (delivery !== 'shipping' && !pickup)) {
+      return feedback('Enter a title, description, and a public pickup location when offering pickup.');
+    }
+    const file = form.elements.photo.files[0];
+    if (file && (file.size > 1024 * 1024 || !/^image\/(jpeg|png|webp|gif)$/.test(file.type))) {
+      return feedback('Use a JPEG, PNG, WebP, or GIF photo up to 1 MB.');
+    }
+    const existing = draft ?? state.listings.find(item => item.id === itemId);
+    let image = data.has('removePhoto') ? '' : existing?.photo ?? '';
+    if (file) {
+      try {
+        image = await new Promise((resolve, reject) => {
+          const reader = new FileReader();
+          reader.onload = () => resolve(reader.result);
+          reader.onerror = reject;
+          reader.readAsDataURL(file);
+        });
+      } catch { return feedback('The photo could not be read. Try another file.'); }
+    }
+    if (!form.isConnected || role !== 'seller') return;
+    draft = {id: existing?.id ?? crypto.randomUUID(), title, description, pickup, delivery,
+      category: data.get('category'), condition: data.get('condition'), price: Number(data.get('price')),
+      photo: image, sample: image ? undefined : existing?.sample, sold: existing?.sold ?? false};
+    const dialog = document.querySelector('#preview');
+    dialog.innerHTML = '<h2 id="preview-title" tabindex="-1">' + esc(draft.title) + '</h2>' + listingBody(draft) +
+      '<div class="contact-actions"><button type="button" data-action="close" class="outline">Back to edit</button>' +
+      '<button type="button" data-action="save-draft">Save listing</button></div>' +
+      '<p class="muted">Preview. This listing will be saved in this browser.</p>';
+    dialog.showModal();
+    dialog.querySelector('h2').focus();
+  }
+});
+
+render();
