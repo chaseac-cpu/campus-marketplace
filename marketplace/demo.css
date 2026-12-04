@@ -89,3 +89,55 @@ dialog .contact-actions { margin-top: 1rem; }
 @media (max-width: 23rem) {
   .form-grid, .filters { grid-template-columns: minmax(0, 1fr); }
 }
+.footer-layout { display: flex; justify-content: space-between; align-items: start; flex-wrap: wrap; gap: .5rem 1.5rem; margin-bottom: .8rem; }
+.footer-layout strong { color: var(--ink); }
+.footer-layout nav a { font-weight: 650; text-decoration: underline; }
+.page-lead { padding-block: .35rem 1rem; border-bottom: 1px solid var(--line); margin-bottom: .75rem; }
+.page-lead h1 { margin-bottom: .3em; }
+.page-lead p { margin-block: .25rem .7rem; }
+.content-section { margin-block: 1.65rem; scroll-margin-top: .75rem; }
+.guide-lead { display: grid; grid-template-columns: minmax(0,1.15fr) minmax(0,.85fr); align-items: center; gap: 1rem 2rem; }
+.guide-lead figure { margin: 0; }
+.guide-lead img { display: block; width: 100%; aspect-ratio: 2.15; object-fit: cover; object-position: center 53%; }
+.guide-lead figcaption { color: var(--muted); font-size: .86rem; margin-top: .3rem; }
+.jump-links { display: flex; align-items: center; flex-wrap: wrap; gap: .4rem 1.1rem; }
+.jump-links a { font-weight: 700; padding-block: .4rem; }
+.guide section { margin: 0; }
+.guide section p { margin-block: .35rem .65rem; }
+.pathways { margin-top: 1.4rem; }
+.step-list { margin: .35rem 0 1rem; padding-inline-start: 1.3rem; }
+.step-list li + li { margin-top: .65rem; }
+.back-link { margin-top: 0; }
+.detail-layout, .sell-workspace, .conversation-layout { display: grid; grid-template-columns: minmax(0,1.48fr) minmax(0,1fr); align-items: start; gap: 1rem 1.35rem; }
+.detail-layout .item-detail { grid-template-columns: minmax(0,.85fr) minmax(0,1.1fr); align-items: start; }
+.detail-actions > .panel:first-child, .conversation-layout .panel:first-child { margin-top: 0; }
+.item-facts { min-width: 0; }
+.item-specs { margin-block: .7rem; }
+.item-specs > div { display: grid; grid-template-columns: minmax(5.7rem,.5fr) minmax(0,1fr); gap: .65rem; padding: .32rem 0; border-bottom: 1px solid var(--line); }
+.item-specs dt { font-weight: 700; }
+.item-specs dd { margin: 0; overflow-wrap: anywhere; }
+.description-heading { font-size: 1.08rem; margin-top: .9rem; }
+.related-listings ul { display: grid; grid-template-columns: repeat(3,minmax(0,1fr)); gap: .75rem; padding: 0; list-style: none; }
+.related-listings li { display: grid; gap: .25rem; align-content: start; border-block-start: 1px solid var(--line); padding: .65rem 0; overflow-wrap: anywhere; }
+.related-listings a { font-weight: 700; }
+.related-listings li > span, .manage-list p { color: var(--muted); }
+.sell-workspace { grid-template-columns: minmax(0,1.65fr) minmax(0,1fr); }
+.seller-help { background: var(--wash); border-top: .2rem solid var(--action); padding: 1rem; margin-top: 1rem; }
+.seller-help h2 { font-size: 1.35rem; }
+.role-gate { display: flex; align-items: center; flex-wrap: wrap; gap: .45rem .7rem; }
+.role-gate p { margin: .35rem 0; }
+.seller-example { max-width: 50rem; }
+.manage-list p { margin: .15rem 0 0; font-size: .9rem; }
+.activity-layout { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.1rem; }
+.activity-queue ul { list-style: none; padding: 0; margin: 0; }
+.activity-queue li { display: flex; justify-content: space-between; flex-wrap: wrap; gap: .3rem 1rem; border-top: 1px solid var(--line); padding: .58rem 0; }
+.activity-queue li a { font-weight: 700; }
+.activity-queue li a[aria-current] { text-decoration-thickness: .13em; }
+.activity-queue li span { color: var(--muted); }
+@media (max-width: 55rem) {
+  .detail-layout, .sell-workspace, .conversation-layout { grid-template-columns: minmax(0,1fr); }
+}
+@media (max-width: 39rem) {
+  .detail-layout .item-detail, .guide-lead, .activity-layout { grid-template-columns: minmax(0,1fr); }
+  .related-listings ul { grid-template-columns: repeat(2,minmax(0,1fr)); }
+}

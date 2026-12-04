@@ -44,6 +44,10 @@ input, select, textarea { background: var(--panel); }
 .campus-note { align-self: start; border: 1px solid var(--line); border-top: .28rem solid var(--action); padding: 1.1rem; }
 .campus-note h2 { font-size: 1.45rem; }
 .campus-note p { margin-block: .25rem .7rem; }
+.edition-sidebar { display: grid; align-content: start; gap: 1rem; }
+.edition-sidebar .category-strip { display: grid; }
+.edition-sidebar .category-choice { text-align: left; padding: .4rem .2rem; border: 0; border-top: 1px solid var(--line); background: transparent; color: var(--ink); }
+.edition-sidebar .category-choice[aria-pressed="true"], .edition-sidebar .category-choice:hover { color: var(--action-hover); background: var(--wash); }
 .dispatch { display: grid; grid-template-columns: minmax(0,1fr) auto; align-items: center; gap: 1rem; border-bottom: 1px solid var(--line); padding-block: .7rem; }
 .dispatch h3 { font-size: 1.45rem; margin: .2rem 0; }
 .dispatch h3 a { color: var(--ink); }
@@ -55,6 +59,10 @@ input, select, textarea { background: var(--panel); }
 .panel, .guide section, dialog { border: 0; border-block: 1px solid var(--line); background: var(--panel); }
 .guide section h2 { border-bottom: 1px solid var(--line); padding-bottom: .5rem; }
 .item-detail .photo { border: 1px solid var(--line); }
+.guide-lead img { aspect-ratio: 1.65; }
+.seller-help { background: transparent; border: 1px solid var(--line); border-top: .25rem solid var(--action); }
+.activity-help { border-top: .2rem solid var(--ink); }
+.related-listings li { border-top: 3px double var(--ink); }
 footer { border-top: 3px double var(--ink); }
 @media (max-width: 52rem) {
   .edition-layout { grid-template-columns: minmax(0,1fr); gap: 1rem; }

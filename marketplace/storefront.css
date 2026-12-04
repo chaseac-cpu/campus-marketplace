@@ -55,6 +55,8 @@ input, select, textarea { border-radius: .5rem; border-color: #aa7e87; }
 .photo-free ul { list-style: none; padding: 0; margin: 0; }
 .photo-free li { display: flex; flex-wrap: wrap; justify-content: space-between; gap: .3rem 1rem; border-bottom: 1px solid var(--line); padding: .65rem 0; }
 .photo-free p { margin: .15rem 0 0; color: var(--muted); }
+.shop-handoff { display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: .65rem 1.4rem; background: var(--wash); padding: 1.2rem; border-radius: .9rem; margin-top: 1.75rem; }
+.shop-handoff h2, .shop-handoff p { margin: .25rem 0; }
 .status { border-radius: .4rem; background: #efeadf; }
 .status.sold { background: #f6d8db; }
 .panel, .guide section, dialog { border-radius: 1rem; }
@@ -64,6 +66,10 @@ input, select, textarea { border-radius: .5rem; border-color: #aa7e87; }
 .thread li { width: fit-content; max-width: 90%; padding: .65rem .9rem; background: var(--wash); border-radius: .9rem .9rem .9rem 0; }
 .thread li:nth-child(even) { margin-left: auto; border-radius: .9rem .9rem 0 .9rem; background: #f2e3ed; }
 .editor-panel { max-width: 52rem; padding: clamp(1rem,3vw,2.4rem); }
+.guide-lead { padding: 1.1rem; border: 0; border-radius: 1rem; background: var(--wash); }
+.guide-lead img { border-radius: .8rem; }
+.seller-help { border: 0; border-radius: .85rem; }
+.related-listings li { padding: .75rem; border: 1px solid var(--line); border-radius: .65rem; background: var(--panel); }
 body[data-page="sell"] .manage-list article { background: var(--panel); padding: .75rem; border: 1px solid var(--line); border-radius: .65rem; margin-bottom: .5rem; }
 @media (max-width: 58rem) {
   .shop-layout .listings { grid-template-columns: repeat(2,minmax(0,1fr)); }

@@ -1,4 +1,4 @@
-import { categories, conditions, seed } from './demo-data.js';
+import { categories, conditions, sampleListings, seed } from './demo-data.js?v=2';
 
 const edition = document.body.dataset.edition;
 const namespace = 'njit-marketplace-demo-v1:' + edition;
@@ -24,7 +24,11 @@ try {
 function load() {
   try {
     const saved = JSON.parse(localStorage.getItem(namespace));
-    if (Array.isArray(saved?.listings) && saved.threads && saved.orders) return saved;
+    if (Array.isArray(saved?.listings) && saved.threads && saved.orders) {
+      const existingIds = new Set(saved.listings.map(item => item.id));
+      saved.listings.push(...sampleListings.filter(item => !existingIds.has(item.id)));
+      return saved;
+    }
   } catch { /* Start with demo fixtures when saved data is unavailable. */ }
 
   const initial = seed();
@@ -86,6 +90,8 @@ const referencePhotos = {
   calculator: ['TI-84_Plus.jpeg', 'Calculator', 'Public domain'],
   lamp: ['Type_1227_desk_lamp,_Anglepoise,_designed_by_George_Carwardine,_manufactured_by_Herbert_Terry_and_Sons,_1935_-_Design_Museum,_Kensington_-_London_-_DSC01571.jpg', 'Lamp by Daderot', 'CC0'],
   backpack: ['Jansport_Backpack_1_2019-03-07.jpg', 'Backpack by FASTILY', 'CC BY-SA 4.0'],
+  keyboard: ['Small_keyboard.jpg', 'Keyboard by Douglas Paul Perkins', 'Public domain'],
+  fan: ['Small_Desk_Fan_1.jpg', 'Desk fan by Couch-scratching-cats', 'Public domain'],
 };
 
 function photo(item) {
@@ -161,17 +167,23 @@ function home() {
     return intro + search + '<section id="listings" class="board-results" aria-labelledby="listing-heading">' +
       '<div class="section-top">' + heading + count + '</div><table role="table" class="board-table" aria-labelledby="listing-heading">' +
       '<thead><tr><th scope="col">Item</th><th scope="col">Price</th><th scope="col">Condition</th><th scope="col">Fulfillment</th><th scope="col">Status</th></tr></thead>' +
-      '<tbody role="rowgroup" id="results"></tbody></table></section>';
+      '<tbody role="rowgroup" id="results"></tbody></table></section>' +
+      '<aside class="board-help"><h2>Before you make an offer</h2><p>Compare the condition and pickup location in the table, then open the item for photos, included parts, and contact options.</p><a href="' +
+      url('pickup') + '">Campus pickup and shipping guide</a></aside>';
   }
   const results = '<section id="listings" aria-labelledby="listing-heading"><div class="section-top">' +
     heading + count + '</div><div id="results" class="listings"></div></section>';
   if (edition === 'storefront') {
     return intro + '<div class="shop-layout"><aside aria-label="Catalog filters"><h2>Categories</h2>' +
-      shortcut + search + '</aside>' + results + '</div>';
+      shortcut + search + '</aside>' + results + '</div>' +
+      '<section class="shop-handoff"><div><h2>From listing to handoff</h2><p>Choose campus pickup or shipping on eligible items, then check the description and message the seller.</p></div><a class="button outline" href="' +
+      url('pickup') + '">Plan the handoff</a></section>';
   }
   return intro + '<div class="edition-layout"><div>' + search + results + '</div>' +
-    '<aside class="campus-note"><h2>Meet on campus</h2><p>Pickup listings name a spot near class, like the Campus Center lobby or the Van Houten Library entrance.</p><a href="' +
-    url('pickup') + '">Open the pickup guide</a></aside></div>';
+    '<aside class="edition-sidebar"><section class="campus-note"><h2>Meet on campus</h2><p>Pickup listings name a spot near class, like the Campus Center lobby or the Van Houten Library entrance.</p><a href="' +
+    url('pickup') + '">Open the pickup guide</a></section><section class="campus-note"><h2>Browse by section</h2>' +
+    shortcut + '</section><section class="campus-note"><h2>For student sellers</h2><p>Clear out a dorm drawer or pass on last semester’s books.</p><a href="' +
+    url('sell') + '">Create a listing</a></section></aside></div>';
 }
 
 function updateResults() {
@@ -197,24 +209,31 @@ function updateResults() {
 }
 
 function guide() {
-  return '<h1>Campus pickup guide</h1><p class="lede">Agree on a public meetup spot and a time both people can make.</p>' +
-    '<div class="guide"><section><h2>Know your landmark</h2><p>Sample listings use the Campus Center lobby and Van Houten Library entrance.</p>' +
-    '<ul><li><a href="https://www.njit.edu/campus-parking-maps">NJIT campus map</a></li>' +
-    '<li><a href="https://library.njit.edu/aboutus/contact/Directions.php">Van Houten Library directions</a></li></ul></section>' +
-    '<section><h2>At the handoff</h2><p>Confirm the location before leaving. Inspect the item before you choose simulated checkout, and keep private addresses out of listing descriptions.</p></section></div>';
+  return '<section class="page-lead guide-lead"><div><h1>Campus pickup guide</h1><p class="lede">Pick a public landmark, agree on a time, and inspect the item before checkout.</p>' +
+    '<div class="jump-links"><a href="#landmarks">Meetup spots</a><a href="#pickup-steps">Pickup steps</a><a href="#shipping">Shipping</a></div></div>' +
+    '<figure><img src="../assets/eberhardt-hall.jpg" alt="Eberhardt Hall on NJIT’s Newark campus"><figcaption>NJIT’s Newark campus</figcaption></figure></section>' +
+    '<section id="landmarks" class="content-section"><h2>Meetup spots</h2><div class="guide">' +
+    '<section><h3>Campus Center lobby</h3><p>Confirm the exact entrance or lobby location with the other person. Check the campus map if you’re coming from off campus.</p><a href="https://www.njit.edu/campus-parking-maps">NJIT campus map</a></section>' +
+    '<section><h3>Van Houten Library entrance</h3><p>Use the library directions to identify the building, then agree where to meet near the entrance.</p><a href="https://library.njit.edu/aboutus/contact/Directions.php">Van Houten Library directions</a></section></div></section>' +
+    '<div class="guide pathways"><section id="pickup-steps"><h2>Pickup steps</h2><ol class="step-list"><li><strong>Confirm the plan.</strong> Message the seller with the location and time.</li>' +
+    '<li><strong>Check the item.</strong> Compare its condition and included parts with the listing.</li><li><strong>Choose how to finish.</strong> Mark it inspected and simulate payment or continue without checkout.</li></ol></section>' +
+    '<section id="shipping"><h2>When an item ships</h2><ol class="step-list"><li><strong>Check the listing.</strong> Make sure the seller offers shipping.</li><li><strong>Choose checkout.</strong> Simulate payment before dispatch or continue without site checkout.</li>' +
+    '<li><strong>Follow the order.</strong> The test seller marks it shipped, then the buyer can mark it received.</li></ol></section></div>' +
+    '<aside class="guide-reminder"><strong>Keep contact details private.</strong> Use public campus locations in listings and fictional information in the demo.</aside>';
 }
 
 function gate(required) {
-  return '<p class="panel">Choose the ' + roles[required] +
-    ' role in the demo role menu to use this feature.</p>';
+  return '<div class="role-gate"><p>Choose the ' + roles[required] +
+    ' role to use this feature.</p><button type="button" data-action="switch-role" data-role="' +
+    required + '">Continue as ' + (required === 'seller' ? 'test seller' : 'test buyer') + '</button></div>';
 }
 
 function listingBody(item) {
-  return '<div class="item-detail">' + photo(item) + '<div><p class="category">' +
+  return '<div class="item-detail">' + photo(item) + '<div class="item-facts"><p class="category">' +
     esc(item.category) + (Object.hasOwn(referencePhotos, item.sample) ? ' · Reference photo' : '') + '</p><div class="facts"><strong>' + money(item.price) +
-    '</strong>' + badge(item) + '</div><p><strong>Condition</strong> ' + esc(item.condition) +
-    '</p><p><strong>Fulfillment</strong> ' + esc(fulfillment(item)) +
-    '</p><p class="description">' + esc(item.description) + '</p></div></div>';
+    '</strong>' + badge(item) + '</div><dl class="item-specs"><div><dt>Condition</dt><dd>' + esc(item.condition) +
+    '</dd></div><div><dt>Fulfillment</dt><dd>' + esc(fulfillment(item)) +
+    '</dd></div></dl><h2 class="description-heading">Item description</h2><p class="description">' + esc(item.description) + '</p></div></div>';
 }
 
 function contact(item) {
@@ -232,7 +251,7 @@ function orderPanel(item) {
   if (!order) {
     if (role !== 'buyer' || item.sold) return '';
     const methods = item.delivery === 'both' ? ['pickup', 'shipping'] : [item.delivery];
-    return '<section class="panel"><h2>Arrange an exchange</h2><form id="order" data-id="' + esc(item.id) +
+    return '<section class="panel order-panel"><h2>Arrange an exchange</h2><p>Start a test order to try the handoff. Site checkout is optional.</p><form id="order" data-id="' + esc(item.id) +
       '"><label>Fulfillment<select name="method">' + methods.map(method =>
         option(method, method === 'pickup' ? 'Campus pickup' : 'Shipping')).join('') +
       '</select></label><button>Create test order</button></form></section>';
@@ -244,18 +263,30 @@ function orderPanel(item) {
   }
   if (role === 'seller' && order.status === 'awaiting shipment') actions.push(['ship', 'Mark shipped']);
   if (role === 'buyer' && order.status === 'shipped') actions.push(['receive', 'Mark received']);
-  return '<section class="panel"><h2>Test order</h2><p><strong>' + esc(order.method === 'pickup' ? 'Pickup' : 'Shipping') +
-    '</strong> · ' + esc(order.status) + '</p><p>Payment ' + esc(order.payment ?? 'not selected') +
-    '</p><div class="contact-actions">' + actions.map(([action, label]) =>
+  return '<section class="panel order-panel"><h2>Test order</h2><dl class="item-specs"><div><dt>Method</dt><dd>' +
+    esc(order.method === 'pickup' ? 'Pickup' : 'Shipping') + '</dd></div><div><dt>Status</dt><dd>' + esc(order.status) +
+    '</dd></div><div><dt>Payment</dt><dd>' + esc(order.payment ?? 'not selected') + '</dd></div></dl>' +
+    '<div class="contact-actions">' + actions.map(([action, label]) =>
       '<button type="button" data-action="' + action + '" data-id="' + esc(item.id) + '">' + label + '</button>').join('') +
     '</div><p class="muted">All order actions are simulated.</p></section>';
 }
 
 function itemView() {
   const item = state.listings.find(entry => entry.id === itemId);
-  if (!item) return '<h1>Listing unavailable</h1><p><a href="./#listings">Back to listings</a></p>';
-  return '<p><a href="./#listings">Back to listings</a></p><h1>' + esc(item.title) + '</h1>' + listingBody(item) +
-    '<section class="panel"><h2>Contact the seller</h2>' + contact(item) + '</section>' + orderPanel(item);
+  if (!item) return '<section class="page-lead"><h1>Listing unavailable</h1><p>Return to the marketplace to see currently available items.</p><a class="button" href="./#listings">Back to listings</a></section>';
+  const related = state.listings.filter(entry => entry.id !== item.id && entry.category === item.category && !entry.sold).slice(0, 3);
+  const exchange = item.delivery === 'shipping'
+    ? '<p>Confirm what’s included with the seller before choosing checkout. In the demo, you can mark the item received once the seller marks it shipped.</p>'
+    : '<p>Agree on a public meetup time at ' + esc(item.pickup || 'the campus location') + '. Inspect the item before deciding whether to use checkout.</p>';
+  return '<p class="back-link"><a href="./#listings">Back to listings</a></p><h1>' + esc(item.title) + '</h1>' +
+    '<div class="detail-layout"><div>' + listingBody(item) + '<section class="panel handoff-panel"><h2>Plan the handoff</h2>' +
+    exchange + '<a href="' + url('pickup') + '">Pickup and shipping guide</a></section></div>' +
+    '<aside class="detail-actions"><section class="panel contact-panel"><h2>Contact the seller</h2><p>Ask about condition, what’s included, or a time to meet.</p>' +
+    contact(item) + '</section>' + orderPanel(item) + '</aside></div>' +
+    (related.length ? '<section class="content-section related-listings"><h2>More in ' + esc(item.category) + '</h2><ul>' +
+      related.map(entry => '<li><a href="' + url('item', entry.id) + '">' + esc(entry.title) +
+      '</a><strong>' + money(entry.price) + '</strong><span>' + esc(fulfillment(entry)) + '</span></li>').join('') +
+      '</ul></section>' : '');
 }
 
 function editorForm(item) {
@@ -278,33 +309,64 @@ function editorForm(item) {
 }
 
 function sell() {
-  if (role !== 'seller') return '<h1>Sell an item</h1>' + gate('seller');
+  const checklist = '<aside class="seller-help" aria-labelledby="seller-help-heading"><h2 id="seller-help-heading">What makes a useful listing?</h2>' +
+    '<ul class="step-list"><li><strong>Name the exact item.</strong> Add the model, size, or edition when you know it.</li>' +
+    '<li><strong>Show the condition.</strong> Mention wear and what’s included. Use a photo of the actual item when possible.</li>' +
+    '<li><strong>Set the handoff.</strong> Choose shipping, pickup, or both. For campus pickup, name a public spot.</li></ul>' +
+    '<a href="' + url('pickup') + '">Read the pickup and shipping guide</a></aside>';
+  if (role !== 'seller') {
+    return '<section class="page-lead"><h1>Sell an item</h1><p class="lede">List a textbook, a piece of tech, or something from your dorm.</p></section>' +
+      '<div class="sell-workspace"><section class="panel"><h2>Try the seller workspace</h2><p>Enter an item and preview how it will appear to buyers. After saving, use My listings to edit its details or mark it sold.</p>' +
+      gate('seller') + '</section>' + checklist + '</div>' +
+      '<section class="content-section seller-example"><h2>Example listing</h2><h3>' + esc(sampleListings[1].title) + '</h3>' +
+      listingBody(sampleListings[1]) + '</section>';
+  }
   const existing = state.listings.find(item => item.id === itemId);
   const editable = draft ?? existing ?? {delivery: 'pickup'};
-  return '<h1>' + (existing ? 'Edit listing' : 'Sell an item') + '</h1><p class="lede">Describe the item, set a price, and choose how it reaches the buyer.</p>' +
-    '<div class="sell-layout"><section class="panel editor-panel" aria-label="Listing form">' + editorForm(editable) + '</section>' +
+  return '<section class="page-lead"><h1>' + (existing ? 'Edit listing' : 'Sell an item') + '</h1><p class="lede">Describe the item, set a price, and choose how it reaches the buyer.</p>' +
+    '<a href="#my-listings">Manage saved listings</a></section><div class="sell-workspace">' +
+    '<section class="panel editor-panel" aria-label="Listing form"><h2>Listing details</h2>' + editorForm(editable) + '</section>' +
+    checklist + '</div>' +
     '<section id="my-listings" class="listing-area"><h2>My listings</h2><div class="manage-list">' +
     state.listings.map(item => '<article><div><strong>' + esc(item.title) + '</strong> ' + badge(item) +
-    '</div><div class="contact-actions"><a href="' + url('sell', item.id) + '">Edit<span class="sr-only"> ' + esc(item.title) +
+    '<p>' + money(item.price) + ' · ' + esc(fulfillment(item)) + '</p></div><div class="contact-actions"><a href="' + url('sell', item.id) + '">Edit<span class="sr-only"> ' + esc(item.title) +
     '</span></a><button type="button" class="outline" data-action="sold" data-id="' + esc(item.id) + '">' +
     (item.sold ? 'Mark available' : 'Mark sold') + '<span class="sr-only"> ' + esc(item.title) +
-    '</span></button></div></article>').join('') + '</div></section></div>';
+    '</span></button></div></article>').join('') + '</div></section>';
 }
 
 function activity() {
-  if (role === 'visitor') return '<h1>Messages and orders</h1>' + gate('buyer');
   const item = state.listings.find(entry => entry.id === itemId);
-  const related = state.listings.filter(entry => state.threads[entry.id] || state.orders[entry.id]);
-  const list = '<ul class="activity-list">' + related.map(entry =>
-    '<li><a href="' + url('activity', entry.id) + '">' + esc(entry.title) + '</a></li>').join('') + '</ul>';
-  if (!item) return '<h1>Messages and orders</h1><p class="lede">Choose a seeded conversation or order to try the demo.</p>' + list;
+  const intro = '<section class="page-lead"><h1>Messages and orders</h1><p class="lede">Follow your conversations and check what’s next for pickup or shipping.</p></section>';
+  if (role === 'visitor') return intro + '<div class="activity-layout"><section class="panel"><h2>Buyer activity</h2><p>Open a sample conversation or follow a test order.</p>' +
+    gate('buyer') + '</section><section class="panel"><h2>Seller activity</h2><p>Reply to buyers and mark shipping orders dispatched.</p>' + gate('seller') + '</section></div>';
+  const conversations = state.listings.filter(entry => state.threads[entry.id]?.length);
+  const orders = state.listings.filter(entry => state.orders[entry.id]);
+  const queue = (title, entries, summary, empty) => '<section class="panel activity-queue"><h2>' + title + '</h2>' +
+    (entries.length ? '<ul>' + entries.map(entry => '<li><a href="' + url('activity', entry.id) + '"' +
+      (entry.id === item?.id ? ' aria-current="page"' : '') + '>' + esc(entry.title) + '</a><span>' +
+      esc(summary(entry)) + '</span></li>').join('') + '</ul>' : '<p>' + empty + '</p>') + '</section>';
+  const inbox = queue('Conversations', conversations, entry => {
+    const count = state.threads[entry.id].length;
+    return count + (count === 1 ? ' message' : ' messages');
+  }, 'You have no conversations yet.');
+  const orderQueue = queue('Orders', orders, entry => {
+    const order = state.orders[entry.id];
+    return (order.method === 'pickup' ? 'Pickup' : 'Shipping') + ' · ' + order.status;
+  }, 'You have no test orders yet.');
+  if (!item) return intro + '<div class="activity-layout">' + inbox + orderQueue + '</div>' +
+    '<section class="panel activity-help"><h2>Try both sides of a conversation</h2><p>Open the calculator thread as a test buyer, send a message, then switch to the test seller role in this browser to reply.</p>' +
+    '<a href="./#listings">Find another listing</a></section>';
   const messages = state.threads[item.id] ?? [];
-  return '<p><a href="' + url('activity') + '">All activity</a></p><h1>' + esc(item.title) + '</h1>' +
+  return '<p class="back-link"><a href="' + url('activity') + '">All activity</a></p><h1>' + esc(item.title) + '</h1>' +
+    '<div class="conversation-layout"><div>' +
     '<section class="panel"><h2>Messages</h2><ol class="thread">' + messages.map(msg =>
     '<li><strong>' + esc(roles[msg.role] ?? msg.role) + '</strong><p>' + esc(msg.body) + '</p></li>').join('') +
     '</ol>' + (!messages.length ? '<p>No messages yet.</p>' : '') +
     '<form id="message" data-id="' + esc(item.id) + '"><label>Demo message<textarea name="body" rows="3" required maxlength="400"></textarea></label>' +
-    '<button>Send simulated message</button></form></section>' + orderPanel(item);
+    '<button>Send simulated message</button></form></section></div><aside>' +
+    '<section class="panel"><h2>Listing details</h2><p>' + money(item.price) + ' · ' + esc(fulfillment(item)) + '</p><a href="' +
+    url('item', item.id) + '">View listing</a></section>' + orderPanel(item) + inbox + '</aside></div>';
 }
 
 function siteHeader() {
@@ -333,9 +395,11 @@ function render() {
   const content = {home, sell, pickup: guide, activity, item: itemView}[page]();
   app.innerHTML = '<a class="skip" href="#main">Skip to main content</a>' + siteHeader() +
     '<main class="wrap main" id="main" tabindex="-1"><p id="feedback" tabindex="-1" role="status"></p>' +
-    content + '</main><footer class="wrap"><p>NJIT student project · Simulated accounts, messages, and payments</p>' +
+    content + '</main><footer class="wrap"><div class="footer-layout"><div><strong>Campus Marketplace</strong><p>NJIT student project · Simulated accounts, messages, and payments</p></div>' +
+    '<nav aria-label="Footer navigation"><a href="./#listings">Browse listings</a><a href="' + url('sell') +
+    '">Post or manage an item</a><a href="' + url('pickup') + '">Plan a handoff</a></nav></div>' +
     '<details><summary>Photo credits</summary><p><a href="https://commons.wikimedia.org/wiki/File:NJIT-Eberhardt-Hall.jpg">Eberhardt Hall photo</a> by Andrew nyr, ' +
-    '<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Cropped for the publication cover.</p><ul>' +
+    '<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>. Cropped for the page layouts.</p><ul>' +
     Object.values(referencePhotos).map(([file, label, license]) => '<li><a href="https://commons.wikimedia.org/wiki/File:' +
       encodeURIComponent(file) + '">' + esc(label) + '</a> · ' +
       (license === 'CC BY-SA 4.0' ? '<a href="https://creativecommons.org/licenses/by-sa/4.0/">CC BY-SA 4.0</a>' : license) + '</li>').join('') +
@@ -376,14 +440,18 @@ function changeOrder(action, id) {
   }
 }
 
-app.addEventListener('change', event => {
-  if (event.target.id !== 'role') return;
-  role = event.target.value;
+function selectRole(nextRole, focus = '#role') {
+  if (!Object.hasOwn(roles, nextRole)) return;
+  role = nextRole;
   try { sessionStorage.setItem(namespace, role); } catch { /* In-memory role still works. */ }
   draft = null;
   revealed = false;
   render();
-  document.querySelector('#role').focus();
+  document.querySelector(focus)?.focus();
+}
+
+app.addEventListener('change', event => {
+  if (event.target.id === 'role') selectRole(event.target.value);
 });
 
 app.addEventListener('input', event => {
@@ -397,6 +465,9 @@ app.addEventListener('click', event => {
   if (category !== undefined) {
     document.querySelector('#filters').elements.category.value = category;
     updateFilters(document.querySelector('#filters'));
+    if (edition === 'publication') document.querySelector('#count').focus();
+  } else if (action === 'switch-role') {
+    selectRole(button.dataset.role, '#main');
   } else if (action === 'reset') {
     Object.assign(filters, {search: '', category: '', max: '', sold: false});
     const form = document.querySelector('#filters');

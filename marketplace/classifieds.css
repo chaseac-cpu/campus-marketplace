@@ -38,6 +38,9 @@ input, select, textarea { border-color: #7289a0; }
 .filters { background: var(--panel); border-color: var(--line); }
 .filters .quiet { color: var(--action-hover); }
 .board-results { margin-top: 1.15rem; }
+.board-help { margin-top: 1.25rem; padding: 1rem; background: var(--wash); border-left: .25rem solid var(--action); }
+.board-help h2 { font-size: 1.25rem; margin-bottom: .3rem; }
+.board-help p { margin: .35rem 0 .5rem; }
 .section-top { display: flex; justify-content: space-between; align-items: baseline; gap: .5rem; }
 .section-top h2 { font-size: 1.25rem; }
 .section-top p { margin: 0 0 .65rem; }
@@ -59,10 +62,11 @@ input, select, textarea { border-color: #7289a0; }
 .item-detail .facts strong { font-family: ui-monospace, Consolas, monospace; }
 .manage-list article { padding-inline: .6rem; background: var(--panel); }
 .thread li:nth-child(odd) { background: var(--wash); }
-@media (min-width: 57rem) {
-  .sell-layout { display: grid; grid-template-columns: minmax(0,1fr) minmax(0,.85fr); align-items: start; gap: 1.15rem; }
-  .sell-layout .listing-area { margin-top: 1rem; }
-}
+.seller-help { background: var(--panel); border: 1px solid var(--line); border-top: .25rem solid var(--action); }
+.guide-lead .jump-links a { border: 1px solid var(--line); padding-inline: .65rem; background: var(--panel); }
+.guide-lead img { aspect-ratio: 2.65; }
+.activity-queue li:nth-child(odd) { background: var(--paper); }
+.activity-queue li { padding-inline: .65rem; }
 @media (max-width: 50rem) {
   .filters { grid-template-columns: repeat(2,minmax(0,1fr)); }
 }
